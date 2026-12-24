@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="th">
 <head>
@@ -7,43 +6,24 @@
 <title>Christmas Draw & Guess</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;font-family:Arial,sans-serif;
- background:linear-gradient(145deg,#071d18,#123c2d);
- color:white;min-height:100vh;text-align:center;
-}
+body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(145deg,#071d18,#123c2d);color:white;min-height:100vh;text-align:center}
 header{padding:22px 12px;background:#a71928}
 header h1{margin:0;font-size:27px}
 header p{margin:8px 0 0;color:#ffe8b0}
 .container{width:min(95%,650px);margin:18px auto}
-.card{
- background:#ffffff12;border:1px solid #ffffff30;
- border-radius:18px;padding:20px;margin:14px 0;
-}
-input,button{
- font-size:16px;padding:13px;border-radius:10px;
- border:0;margin:5px;max-width:100%;
-}
+.card{background:#ffffff12;border:1px solid #ffffff30;border-radius:18px;padding:20px;margin:14px 0}
+input,button{font-size:16px;padding:13px;border-radius:10px;border:0;margin:5px;max-width:100%}
 input{background:white;color:#222;width:85%}
-button{
- background:#d9ad43;color:#251b09;
- font-weight:bold;cursor:pointer;
-}
-button:disabled{opacity:.4}
+button{background:#d9ad43;color:#251b09;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.4;cursor:not-allowed}
 .green{background:#208b57;color:white}
 .red{background:#b72a38;color:white}
 .small{font-size:13px;color:#ddd}
 .hidden{display:none!important}
 #players{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
-.player{
- padding:9px 13px;background:#ffffff20;
- border-radius:20px;font-size:14px
-}
+.player{padding:9px 13px;background:#ffffff20;border-radius:20px;font-size:14px}
 #qr{background:white;padding:8px;border-radius:10px;margin:12px auto}
-#canvasWrap{
- background:white;border-radius:12px;overflow:hidden;
- width:100%;touch-action:none
-}
+#canvasWrap{background:white;border-radius:12px;overflow:hidden;width:100%;touch-action:none}
 canvas{width:100%;display:block;touch-action:none}
 #timer{font-size:46px;font-weight:bold;color:#ffd66d;margin:10px}
 #word{font-size:27px;color:#ffd66d;font-weight:bold}
@@ -53,28 +33,26 @@ canvas{width:100%;display:block;touch-action:none}
 #leaderboard td:last-child{text-align:right}
 #guessInput{width:65%}
 #notice{color:#ffdc82}
+#revealBox{padding:18px;background:#ffffff12;border:1px solid #ffd66d80;border-radius:14px;margin-top:16px}
+#revealWord{font-size:34px;color:#ffd66d;margin:12px 0}
 footer{padding:25px;color:#aaa;font-size:12px}
 </style>
 </head>
 <body>
-
 <header>
 <h1>🎄 Christmas Draw & Guess 🎅</h1>
 <p>วาดภาพ ทายคำศัพท์ สนุกสนานต้อนรับคริสต์มาส</p>
 </header>
 
 <div class="container">
-
 <section id="home" class="card">
 <h2>🎁 ยินดีต้อนรับสู่เกม</h2>
 <p>เกมวาดภาพและทายคำศัพท์ภาษาอังกฤษ</p>
-<input id="name" placeholder="กรอกชื่อผู้เล่น" maxlength="20">
-<br>
+<input id="name" placeholder="กรอกชื่อผู้เล่น" maxlength="20"><br>
 <button class="green" onclick="createRoom()">สร้างห้องเกม</button>
 <hr>
 <p>หรือเข้าร่วมห้องด้วยรหัส</p>
-<input id="roomCode" placeholder="กรอกรหัสห้อง" maxlength="6">
-<br>
+<input id="roomCode" placeholder="กรอกรหัสห้อง" maxlength="6"><br>
 <button onclick="joinRoom()">เข้าร่วมเกม</button>
 <p class="small">ต้องมีผู้เล่นอย่างน้อย 4 คน</p>
 <div id="homeMessage"></div>
@@ -90,9 +68,7 @@ footer{padding:25px;color:#aaa;font-size:12px}
 <h3>ผู้เล่นในห้อง <span id="playerCount">0</span> คน</h3>
 <div id="players"></div>
 <p id="notice">รอผู้เล่นเข้าร่วม...</p>
-<button id="startButton" class="green hidden" onclick="startGame()">
-เริ่มเกม
-</button>
+<button id="startButton" class="green hidden" onclick="startGame()">เริ่มเกม</button>
 </section>
 
 <section id="game" class="card hidden">
@@ -101,6 +77,7 @@ footer{padding:25px;color:#aaa;font-size:12px}
 <p id="drawerName"></p>
 <div id="status">เตรียมพร้อม</div>
 <div id="timer">15</div>
+
 <div id="wordBox" class="hidden">
 <p>คำศัพท์ของคุณ</p>
 <div id="word"></div>
@@ -130,16 +107,17 @@ footer{padding:25px;color:#aaa;font-size:12px}
 
 <div id="guessBox" class="hidden">
 <p>✏️ พิมพ์คำศัพท์ภาษาอังกฤษที่คิดว่าถูกต้อง</p>
-<input id="guessInput" placeholder="Your answer">
-<button class="green" onclick="submitGuess()">ตอบ</button>
+<input id="guessInput" placeholder="Your answer" autocomplete="off">
+<button id="guessButton" class="green" onclick="submitGuess()">ตอบ</button>
 <p id="guessMessage"></p>
 </div>
- <div id="revealBox" class="hidden">
-  <h2>🎉 เฉลยคำศัพท์</h2>
-  <h1 id="revealWord" style="color:#ffd66d"></h1>
-  <p id="revealMessage"></p>
-  <p>⏳ เตรียมตัวเข้าสู่รอบถัดไป</p>
- </div>
+
+<div id="revealBox" class="hidden">
+<h2>🎉 เฉลยคำศัพท์</h2>
+<div id="revealWord"></div>
+<p id="revealMessage">เตรียมตัวเข้าสู่รอบถัดไป</p>
+<p>⏳ กำลังเริ่มรอบใหม่ในอีก <span id="revealCountdown">10</span> วินาที</p>
+</div>
 </section>
 
 <section id="result" class="card hidden">
@@ -149,18 +127,13 @@ footer{padding:25px;color:#aaa;font-size:12px}
 <h2 id="winner"></h2>
 <p>ขอบคุณทุกคนที่ร่วมสนุก Merry Christmas! 🎄</p>
 </section>
-
 </div>
 
 <footer>Christmas Draw & Guess Online Game</footer>
 
 <script type="module">
-import {initializeApp}
- from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-
-import {getAuth,signInAnonymously}
- from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {getAuth,signInAnonymously} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {
  getDatabase,ref,set,get,update,onValue,push,
  runTransaction,increment
@@ -183,33 +156,29 @@ const db=getDatabase(app);
 let uid=null,roomId=null,isHost=false;
 let roomData=null,players={};
 let myName="";
-let timerLoop=null,roomListener=null;
-let strokesListener=null;
+let timerLoop=null,roomListener=null,strokesListener=null;
 let color="#111111",penSize=5;
-let drawing=false,lastPoint=null;
+let drawing=false;
 let localStrokes={};
+let lastGameViewKey="";
+let lastStrokeRound=-1;
+let transitionBusy=false;
+let transitionKey="";
+let lastTimerPhaseKey="";
+
+const PREVIEW_SECONDS=15;
+const DRAW_SECONDS=40;
+const REVEAL_SECONDS=10;
+const TOTAL_ROUNDS=15;
 
 const words=[
- ["Christmas Tree","🎄"],
- ["Santa Claus","🎅"],
- ["Snowman","☃️"],
- ["Gift","🎁"],
- ["Reindeer","🦌"],
- ["Christmas Bell","🔔"],
- ["Candy Cane","🍬"],
- ["Christmas Star","⭐"],
- ["Snowflake","❄️"],
- ["Stocking","🧦"],
- ["Christmas Wreath","🌿"],
- ["Gingerbread Man","🍪"],
- ["Christmas Lights","💡"],
- ["Sleigh","🛷"],
- ["Christmas Present","🎀"],
- ["Elf","🧝"],
- ["Christmas Hat","🎩"],
- ["Snow","❄️"],
- ["Christmas Candle","🕯️"],
- ["Christmas Dinner","🍽️"]
+ ["Christmas Tree","🎄"],["Santa Claus","🎅"],["Snowman","☃️"],
+ ["Gift","🎁"],["Reindeer","🦌"],["Christmas Bell","🔔"],
+ ["Candy Cane","🍬"],["Christmas Star","⭐"],["Snowflake","❄️"],
+ ["Stocking","🧦"],["Christmas Wreath","🌿"],["Gingerbread Man","🍪"],
+ ["Christmas Lights","💡"],["Sleigh","🛷"],["Christmas Present","🎀"],
+ ["Elf","🧝"],["Christmas Hat","🎩"],["Snow","❄️"],
+ ["Christmas Candle","🕯️"],["Christmas Dinner","🍽️"]
 ];
 
 const $=id=>document.getElementById(id);
@@ -219,9 +188,7 @@ async function init(){
   const credential=await signInAnonymously(auth);
   uid=credential.user.uid;
   const code=new URLSearchParams(location.search).get("room");
-  if(code){
-   $("roomCode").value=code.toUpperCase();
-  }
+  if(code)$("roomCode").value=code.toUpperCase();
  }catch(e){
   $("homeMessage").textContent="เชื่อมต่อระบบไม่ได้: "+e.message;
  }
@@ -233,11 +200,9 @@ function show(id){
   $(x).classList.toggle("hidden",x!==id)
  );
 }
-
 function makeCode(){
  return Math.random().toString(36).substring(2,8).toUpperCase();
 }
-
 function validName(){
  const n=$("name").value.trim();
  if(!n){alert("กรุณากรอกชื่อผู้เล่น");return null}
@@ -249,17 +214,11 @@ window.createRoom=async()=>{
  const n=validName();if(!n)return;
  myName=n;
  try{
-  roomId=makeCode();
-  isHost=true;
+  roomId=makeCode();isHost=true;
   await set(ref(db,"rooms/"+roomId),{
-   host:uid,
-   status:"lobby",
-   players:{
-    [uid]:{name:n,score:0,joinedAt:Date.now()}
-   },
-   round:0,
-   phase:"lobby",
-   strokes:{}
+   host:uid,status:"lobby",
+   players:{[uid]:{name:n,score:0,joinedAt:Date.now()}},
+   round:0,phase:"lobby",strokes:{},guesses:{}
   });
   enterRoom();
  }catch(e){alert("สร้างห้องไม่สำเร็จ: "+e.message)}
@@ -322,7 +281,7 @@ function renderPlayers(){
   `<div class="player">🎄 ${escapeHTML(p.name)} ${id===roomData.host?"👑":""}</div>`
  ).join("");
  $("startButton").classList.toggle("hidden",
-  uid!==roomData.host || list.length<4
+  uid!==roomData.host||list.length<4
  );
  if(uid===roomData.host){
   $("notice").textContent=list.length<4?
@@ -332,8 +291,7 @@ function renderPlayers(){
 
 function escapeHTML(s){
  return String(s).replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",
- '"':"&quot;","'":"&#39;"
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
  })[c]);
 }
 
@@ -342,20 +300,16 @@ window.startGame=async()=>{
  const list=Object.keys(players);
  if(list.length<4)return alert("ต้องมีผู้เล่นอย่างน้อย 4 คน");
  const shuffled=[...words].sort(()=>Math.random()-.5);
- const rounds=Array.from({length:15},(_,i)=>({
+ const rounds=Array.from({length:TOTAL_ROUNDS},(_,i)=>({
   drawer:list[i%list.length],
   word:shuffled[i%shuffled.length][0],
   example:shuffled[i%shuffled.length][1]
  }));
  try{
   await update(ref(db,"rooms/"+roomId),{
-   status:"playing",
-   rounds,
-   round:0,
-   phase:"preview",
-   phaseEndsAt:Date.now()+15000,
-   strokes:{},
-   guesses:{}
+   status:"playing",rounds,round:0,phase:"preview",
+   phaseEndsAt:Date.now()+PREVIEW_SECONDS*1000,
+   strokes:{},guesses:{},revealWord:null
   });
  }catch(e){alert(e.message)}
 };
@@ -365,59 +319,127 @@ function renderGame(){
  const r=roomData.round||0;
  const round=roomData.rounds?.[r];
  if(!round)return;
- const drawer=round.drawer;
- const isDrawer=drawer===uid;
+
+ const phase=roomData.phase;
+ const isDrawer=round.drawer===uid;
+ const viewKey=`${r}:${phase}`;
+
  $("roundNo").textContent=r+1;
- $("drawerName").textContent=
-  "ผู้วาด: "+(players[drawer]?.name||"ผู้เล่น");
- const preview=roomData.phase==="preview";
- const playing=roomData.phase==="drawing";
+ $("drawerName").textContent="ผู้วาด: "+(players[round.drawer]?.name||"ผู้เล่น");
+
+ const preview=phase==="preview";
+ const playing=phase==="drawing";
+ const revealing=phase==="reveal";
+
  $("wordBox").classList.toggle("hidden",!isDrawer||!preview&&!playing);
  $("word").textContent=isDrawer?round.word:"";
  $("drawTools").classList.toggle("hidden",!isDrawer||!playing);
  $("guessBox").classList.toggle("hidden",isDrawer||!playing);
+ $("revealBox").classList.toggle("hidden",!revealing);
+ $("canvasWrap").classList.toggle("hidden",revealing);
+
  $("status").textContent=preview?
   (isDrawer?"จำคำศัพท์ของคุณให้ดี!":"กำลังเตรียมคำศัพท์..."):
   playing?"วาดภาพและทายคำศัพท์ได้เลย!":
-  roomData.phase==="finished"?"จบเกมแล้ว":"รอรอบถัดไป";
- if(strokesListener)strokesListener();
- strokesListener=onValue(
-  ref(db,`rooms/${roomId}/strokes/${r}`),snap=>{
-   localStrokes=snap.val()||{};
+  revealing?"หมดเวลาแล้ว! มาดูเฉลยกัน":"จบเกมแล้ว";
+
+ if(revealing){
+  $("revealWord").textContent=roomData.revealWord||round.word;
+ }
+
+ // รีเซ็ตช่องคำตอบเฉพาะเมื่อเปลี่ยนรอบหรือเปลี่ยนช่วงเกม
+ // ป้องกันการล้างข้อความระหว่างที่ผู้เล่นกำลังพิมพ์
+ if(viewKey!==lastGameViewKey){
+  lastGameViewKey=viewKey;
+  $("guessInput").value="";
+  $("guessMessage").textContent="";
+  $("guessInput").disabled=false;
+  $("guessButton").disabled=false;
+  drawing=false;
+  if(r!==lastStrokeRound){
+   localStrokes={};
    redraw();
   }
- );
+ }
+
+ // ถ้าผู้เล่นตอบถูกในรอบนี้แล้ว ให้ล็อกเฉพาะรอบปัจจุบัน
+ const alreadyCorrect=!!roomData.guesses?.[r]?.[uid];
+ if(playing&&!isDrawer&&alreadyCorrect){
+  $("guessInput").disabled=true;
+  $("guessButton").disabled=true;
+  $("guessMessage").textContent="🎉 คุณตอบถูกแล้ว รอเฉลยพร้อมเพื่อน ๆ";
+ }else if(playing&&!isDrawer){
+  $("guessInput").disabled=false;
+  $("guessButton").disabled=false;
+ }
+
+ if(lastStrokeRound!==r){
+  if(strokesListener){strokesListener();strokesListener=null}
+  lastStrokeRound=r;
+  localStrokes={};
+  strokesListener=onValue(ref(db,`rooms/${roomId}/strokes/${r}`),snap=>{
+   localStrokes=snap.val()||{};
+   redraw();
+  });
+ }else if(!strokesListener){
+  strokesListener=onValue(ref(db,`rooms/${roomId}/strokes/${r}`),snap=>{
+   localStrokes=snap.val()||{};
+   redraw();
+  });
+ }
 }
 
 function startClock(){
  if(timerLoop)clearInterval(timerLoop);
  timerLoop=setInterval(async()=>{
-  if(!roomData)return;
+  if(!roomData||roomData.status!=="playing")return;
   const end=roomData.phaseEndsAt||0;
   const remaining=Math.max(0,Math.ceil((end-Date.now())/1000));
   $("timer").textContent=remaining;
-  if(isHost&&roomData.status==="playing"&&end>0&&Date.now()>=end){
+  if(roomData.phase==="reveal"){
+   $("revealCountdown").textContent=remaining;
+  }
+  if(!isHost||!end||Date.now()<end)return;
+
+  const currentKey=`${roomData.round}:${roomData.phase}:${end}`;
+  if(transitionBusy||transitionKey===currentKey)return;
+  transitionBusy=true;
+  transitionKey=currentKey;
+
+  try{
    if(roomData.phase==="preview"){
     await update(ref(db,"rooms/"+roomId),{
      phase:"drawing",
-     phaseEndsAt:Date.now()+40000
+     phaseEndsAt:Date.now()+DRAW_SECONDS*1000
     });
    }else if(roomData.phase==="drawing"){
+    const currentRound=roomData.round||0;
+    const answer=roomData.rounds?.[currentRound]?.word||"";
+    await update(ref(db,"rooms/"+roomId),{
+     phase:"reveal",
+     revealWord:answer,
+     phaseEndsAt:Date.now()+REVEAL_SECONDS*1000
+    });
+   }else if(roomData.phase==="reveal"){
     const next=(roomData.round||0)+1;
-    if(next>=15){
+    if(next>=TOTAL_ROUNDS){
      await update(ref(db,"rooms/"+roomId),{
-      status:"finished",phase:"finished"
+      status:"finished",phase:"finished",phaseEndsAt:0
      });
     }else{
      await update(ref(db,"rooms/"+roomId),{
       round:next,
       phase:"preview",
-      phaseEndsAt:Date.now()+15000,
-      strokes:{},
-      guesses:{}
+      phaseEndsAt:Date.now()+PREVIEW_SECONDS*1000,
+      revealWord:null
      });
     }
    }
+  }catch(e){
+   console.error("เปลี่ยนรอบไม่สำเร็จ:",e);
+   transitionKey="";
+  }finally{
+   transitionBusy=false;
   }
  },250);
 }
@@ -457,32 +479,29 @@ function point(e){
 
 canvas.addEventListener("pointerdown",e=>{
  if(!roomData||roomData.phase!=="drawing")return;
- if(roomData.rounds[roomData.round].drawer!==uid)return;
- drawing=true;lastPoint=point(e);
+ const round=roomData.rounds?.[roomData.round];
+ if(!round||round.drawer!==uid)return;
+ drawing=true;
+ const p=point(e);
  canvas.setPointerCapture(e.pointerId);
- localStrokes["temp"]={
-  color,size:penSize,points:[lastPoint]
- };
+ localStrokes.temp={color,size:penSize,points:[p]};
  redraw();
 });
 
 canvas.addEventListener("pointermove",e=>{
- if(!drawing)return;
- const p=point(e);
- localStrokes["temp"].points.push(p);
- lastPoint=p;
+ if(!drawing||!localStrokes.temp)return;
+ localStrokes.temp.points.push(point(e));
  redraw();
 });
 
 canvas.addEventListener("pointerup",async()=>{
  if(!drawing)return;
  drawing=false;
- const stroke=localStrokes["temp"];
- delete localStrokes["temp"];
+ const stroke=localStrokes.temp;
+ delete localStrokes.temp;
  if(stroke&&roomData){
   try{
-   await push(ref(db,
-    `rooms/${roomId}/strokes/${roomData.round}`),stroke);
+   await push(ref(db,`rooms/${roomId}/strokes/${roomData.round}`),stroke);
   }catch(e){console.error(e)}
  }
 });
@@ -493,7 +512,9 @@ window.setColor=c=>color=c;
 window.setSize=s=>penSize=s;
 
 window.clearDrawing=async()=>{
- if(!roomData||roomData.rounds[roomData.round].drawer!==uid)return;
+ if(!roomData)return;
+ const round=roomData.rounds?.[roomData.round];
+ if(!round||round.drawer!==uid||roomData.phase!=="drawing")return;
  await set(ref(db,`rooms/${roomId}/strokes/${roomData.round}`),null);
 };
 
@@ -501,25 +522,32 @@ window.submitGuess=async()=>{
  if(!roomData||roomData.phase!=="drawing")return;
  const input=$("guessInput");
  const answer=input.value.trim().toLowerCase().replace(/[^a-z]/g,"");
- if(!answer)return;
- const round=roomData.rounds[roomData.round];
- if(round.drawer===uid)return;
- if(roomData.guesses?.[uid]){
-  $("guessMessage").textContent="คุณตอบไปแล้ว";
+ if(!answer){
+  $("guessMessage").textContent="กรุณาพิมพ์คำตอบก่อน";
+  return;
+ }
+ const roundIndex=roomData.round||0;
+ const round=roomData.rounds?.[roundIndex];
+ if(!round||round.drawer===uid)return;
+ if(roomData.guesses?.[roundIndex]?.[uid]){
+  $("guessMessage").textContent="คุณตอบถูกแล้วในรอบนี้";
+  input.disabled=true;
+  $("guessButton").disabled=true;
   return;
  }
  const correct=round.word.toLowerCase().replace(/[^a-z]/g,"");
  if(answer!==correct){
   $("guessMessage").textContent="ยังไม่ถูก ลองอีกครั้ง!";
+  input.select();
   return;
  }
- const seconds=Math.max(1,Math.ceil(
-  (roomData.phaseEndsAt-Date.now())/1000
- ));
+
+ const seconds=Math.max(1,Math.ceil((roomData.phaseEndsAt-Date.now())/1000));
  const points=seconds>=31?10:seconds>=21?8:seconds>=11?5:3;
+
  try{
   const result=await runTransaction(
-   ref(db,`rooms/${roomId}/guesses/${roomData.round}/${uid}`),
+   ref(db,`rooms/${roomId}/guesses/${roundIndex}/${uid}`),
    current=>current||{correct:true,points,time:Date.now()}
   );
   if(result.committed){
@@ -528,25 +556,1784 @@ window.submitGuess=async()=>{
    });
    $("guessMessage").textContent=`🎉 ถูกต้อง! ได้ ${points} คะแนน`;
    input.disabled=true;
+   $("guessButton").disabled=true;
   }else{
-   $("guessMessage").textContent="คุณตอบไปแล้ว";
+   $("guessMessage").textContent="คุณตอบถูกแล้วในรอบนี้";
+   input.disabled=true;
+   $("guessButton").disabled=true;
   }
  }catch(e){
   $("guessMessage").textContent="เกิดข้อผิดพลาด: "+e.message;
  }
 };
 
+$("guessInput").addEventListener("keydown",e=>{
+ if(e.key==="Enter"&&!$("guessButton").disabled)window.submitGuess();
+});
+
 function renderLeaderboard(){
- const sorted=Object.values(players).sort(
-  (a,b)=>(b.score||0)-(a.score||0)
- );
+ const sorted=Object.values(players).sort((a,b)=>(b.score||0)-(a.score||0));
  $("leaderboard").innerHTML=sorted.map((p,i)=>
   `<tr><td>${i===0?"🥇":i===1?"🥈":i===2?"🥉":i+1}</td>
   <td style="text-align:left">${escapeHTML(p.name)}</td>
   <td>${p.score||0} คะแนน</td></tr>`
  ).join("");
- $("winner").textContent=sorted.length?
-  "🏆 ผู้ชนะ: "+sorted[0].name:"";
+ $("winner").textContent=sorted.length?"🏆 ผู้ชนะ: "+sorted[0].name:"";
+}
+</script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Christmas Draw & Guess</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(145deg,#071d18,#123c2d);color:white;min-height:100vh;text-align:center}
+header{padding:22px 12px;background:#a71928}
+header h1{margin:0;font-size:27px}
+header p{margin:8px 0 0;color:#ffe8b0}
+.container{width:min(95%,650px);margin:18px auto}
+.card{background:#ffffff12;border:1px solid #ffffff30;border-radius:18px;padding:20px;margin:14px 0}
+input,button{font-size:16px;padding:13px;border-radius:10px;border:0;margin:5px;max-width:100%}
+input{background:white;color:#222;width:85%}
+button{background:#d9ad43;color:#251b09;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.4;cursor:not-allowed}
+.green{background:#208b57;color:white}
+.red{background:#b72a38;color:white}
+.small{font-size:13px;color:#ddd}
+.hidden{display:none!important}
+#players{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.player{padding:9px 13px;background:#ffffff20;border-radius:20px;font-size:14px}
+#qr{background:white;padding:8px;border-radius:10px;margin:12px auto}
+#canvasWrap{background:white;border-radius:12px;overflow:hidden;width:100%;touch-action:none}
+canvas{width:100%;display:block;touch-action:none}
+#timer{font-size:46px;font-weight:bold;color:#ffd66d;margin:10px}
+#word{font-size:27px;color:#ffd66d;font-weight:bold}
+#status{color:#ffe5a1;min-height:25px}
+#leaderboard{width:100%;border-collapse:collapse}
+#leaderboard td{padding:10px;border-bottom:1px solid #ffffff25}
+#leaderboard td:last-child{text-align:right}
+#guessInput{width:65%}
+#notice{color:#ffdc82}
+#revealBox{padding:18px;background:#ffffff12;border:1px solid #ffd66d80;border-radius:14px;margin-top:16px}
+#revealWord{font-size:34px;color:#ffd66d;margin:12px 0}
+footer{padding:25px;color:#aaa;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<h1>🎄 Christmas Draw & Guess 🎅</h1>
+<p>วาดภาพ ทายคำศัพท์ สนุกสนานต้อนรับคริสต์มาส</p>
+</header>
+
+<div class="container">
+<section id="home" class="card">
+<h2>🎁 ยินดีต้อนรับสู่เกม</h2>
+<p>เกมวาดภาพและทายคำศัพท์ภาษาอังกฤษ</p>
+<input id="name" placeholder="กรอกชื่อผู้เล่น" maxlength="20"><br>
+<button class="green" onclick="createRoom()">สร้างห้องเกม</button>
+<hr>
+<p>หรือเข้าร่วมห้องด้วยรหัส</p>
+<input id="roomCode" placeholder="กรอกรหัสห้อง" maxlength="6"><br>
+<button onclick="joinRoom()">เข้าร่วมเกม</button>
+<p class="small">ต้องมีผู้เล่นอย่างน้อย 4 คน</p>
+<div id="homeMessage"></div>
+</section>
+
+<section id="lobby" class="card hidden">
+<h2>🎄 ห้องรอผู้เล่น</h2>
+<h1 id="roomLabel"></h1>
+<p>แชร์รหัสห้องหรือ QR Code ให้เพื่อน</p>
+<img id="qr" width="180" height="180" alt="QR Code">
+<p id="shareUrl" class="small"></p>
+<button onclick="copyRoom()">คัดลอกลิงก์เข้าห้อง</button>
+<h3>ผู้เล่นในห้อง <span id="playerCount">0</span> คน</h3>
+<div id="players"></div>
+<p id="notice">รอผู้เล่นเข้าร่วม...</p>
+<button id="startButton" class="green hidden" onclick="startGame()">เริ่มเกม</button>
+</section>
+
+<section id="game" class="card hidden">
+<h2>🎅 Christmas Challenge</h2>
+<p>รอบที่ <span id="roundNo">1</span> / 15</p>
+<p id="drawerName"></p>
+<div id="status">เตรียมพร้อม</div>
+<div id="timer">15</div>
+
+<div id="wordBox" class="hidden">
+<p>คำศัพท์ของคุณ</p>
+<div id="word"></div>
+<p class="small">จำคำศัพท์ไว้ แล้ววาดภาพให้เพื่อนทาย</p>
+</div>
+
+<div id="canvasWrap">
+<canvas id="drawing" width="900" height="550"></canvas>
+</div>
+
+<div id="drawTools" class="hidden">
+<p>เลือกสีและขนาดปากกา</p>
+<div>
+<button onclick="setColor('#111111')">ดำ</button>
+<button onclick="setColor('#e53935')">แดง</button>
+<button onclick="setColor('#1976d2')">น้ำเงิน</button>
+<button onclick="setColor('#2e9d50')">เขียว</button>
+<button onclick="setColor('#f5b400')">เหลือง</button>
+</div>
+<div>
+<button onclick="setSize(4)">เล็ก</button>
+<button onclick="setSize(9)">กลาง</button>
+<button onclick="setSize(17)">ใหญ่</button>
+<button class="red" onclick="clearDrawing()">ล้างภาพ</button>
+</div>
+</div>
+
+<div id="guessBox" class="hidden">
+<p>✏️ พิมพ์คำศัพท์ภาษาอังกฤษที่คิดว่าถูกต้อง</p>
+<input id="guessInput" placeholder="Your answer" autocomplete="off">
+<button id="guessButton" class="green" onclick="submitGuess()">ตอบ</button>
+<p id="guessMessage"></p>
+</div>
+
+<div id="revealBox" class="hidden">
+<h2>🎉 เฉลยคำศัพท์</h2>
+<div id="revealWord"></div>
+<p id="revealMessage">เตรียมตัวเข้าสู่รอบถัดไป</p>
+<p>⏳ กำลังเริ่มรอบใหม่ในอีก <span id="revealCountdown">10</span> วินาที</p>
+</div>
+</section>
+
+<section id="result" class="card hidden">
+<h2>🏆 สรุปผลการแข่งขัน</h2>
+<h3>🎉 ตารางคะแนนรวม</h3>
+<table id="leaderboard"></table>
+<h2 id="winner"></h2>
+<p>ขอบคุณทุกคนที่ร่วมสนุก Merry Christmas! 🎄</p>
+</section>
+</div>
+
+<footer>Christmas Draw & Guess Online Game</footer>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {getAuth,signInAnonymously} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {
+ getDatabase,ref,set,get,update,onValue,push,
+ runTransaction,increment
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+
+const firebaseConfig={
+ apiKey:"AIzaSyCk27Md3sq6XE9piEGCQtR0_PLEkCbVyaE",
+ authDomain:"christmas-draw-n-guess.firebaseapp.com",
+ databaseURL:"https://christmas-draw-n-guess-default-rtdb.asia-southeast1.firebasedatabase.app",
+ projectId:"christmas-draw-n-guess",
+ storageBucket:"christmas-draw-n-guess.firebasestorage.app",
+ messagingSenderId:"618985754344",
+ appId:"1:618985754344:web:07f8ec479559d5783d435d"
+};
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getDatabase(app);
+
+let uid=null,roomId=null,isHost=false;
+let roomData=null,players={};
+let myName="";
+let timerLoop=null,roomListener=null,strokesListener=null;
+let color="#111111",penSize=5;
+let drawing=false;
+let localStrokes={};
+let lastGameViewKey="";
+let lastStrokeRound=-1;
+let transitionBusy=false;
+let transitionKey="";
+let lastTimerPhaseKey="";
+
+const PREVIEW_SECONDS=15;
+const DRAW_SECONDS=40;
+const REVEAL_SECONDS=10;
+const TOTAL_ROUNDS=15;
+
+const words=[
+ ["Christmas Tree","🎄"],["Santa Claus","🎅"],["Snowman","☃️"],
+ ["Gift","🎁"],["Reindeer","🦌"],["Christmas Bell","🔔"],
+ ["Candy Cane","🍬"],["Christmas Star","⭐"],["Snowflake","❄️"],
+ ["Stocking","🧦"],["Christmas Wreath","🌿"],["Gingerbread Man","🍪"],
+ ["Christmas Lights","💡"],["Sleigh","🛷"],["Christmas Present","🎀"],
+ ["Elf","🧝"],["Christmas Hat","🎩"],["Snow","❄️"],
+ ["Christmas Candle","🕯️"],["Christmas Dinner","🍽️"]
+];
+
+const $=id=>document.getElementById(id);
+
+async function init(){
+ try{
+  const credential=await signInAnonymously(auth);
+  uid=credential.user.uid;
+  const code=new URLSearchParams(location.search).get("room");
+  if(code)$("roomCode").value=code.toUpperCase();
+ }catch(e){
+  $("homeMessage").textContent="เชื่อมต่อระบบไม่ได้: "+e.message;
+ }
+}
+await init();
+
+function show(id){
+ ["home","lobby","game","result"].forEach(x=>
+  $(x).classList.toggle("hidden",x!==id)
+ );
+}
+function makeCode(){
+ return Math.random().toString(36).substring(2,8).toUpperCase();
+}
+function validName(){
+ const n=$("name").value.trim();
+ if(!n){alert("กรุณากรอกชื่อผู้เล่น");return null}
+ return n;
+}
+
+window.createRoom=async()=>{
+ if(!uid)return alert("กำลังเชื่อมต่อระบบ กรุณารอสักครู่");
+ const n=validName();if(!n)return;
+ myName=n;
+ try{
+  roomId=makeCode();isHost=true;
+  await set(ref(db,"rooms/"+roomId),{
+   host:uid,status:"lobby",
+   players:{[uid]:{name:n,score:0,joinedAt:Date.now()}},
+   round:0,phase:"lobby",strokes:{},guesses:{}
+  });
+  enterRoom();
+ }catch(e){alert("สร้างห้องไม่สำเร็จ: "+e.message)}
+};
+
+window.joinRoom=async()=>{
+ if(!uid)return alert("กำลังเชื่อมต่อระบบ");
+ const n=validName();if(!n)return;
+ const code=$("roomCode").value.trim().toUpperCase();
+ if(code.length!==6)return alert("กรุณากรอกรหัสห้อง 6 ตัว");
+ try{
+  const snapshot=await get(ref(db,"rooms/"+code));
+  if(!snapshot.exists())return alert("ไม่พบห้องนี้");
+  const data=snapshot.val();
+  if(data.status!=="lobby")return alert("เกมเริ่มไปแล้ว");
+  roomId=code;myName=n;isHost=false;
+  await set(ref(db,`rooms/${roomId}/players/${uid}`),{
+   name:n,score:0,joinedAt:Date.now()
+  });
+  enterRoom();
+ }catch(e){alert("เข้าห้องไม่สำเร็จ: "+e.message)}
+};
+
+function enterRoom(){
+ show("lobby");
+ $("roomLabel").textContent=roomId;
+ const url=location.origin+location.pathname+"?room="+roomId;
+ $("shareUrl").textContent=url;
+ $("qr").src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data="+encodeURIComponent(url);
+ if(roomListener)roomListener();
+ roomListener=onValue(ref(db,"rooms/"+roomId),snap=>{
+  if(!snap.exists())return;
+  roomData=snap.val();
+  players=roomData.players||{};
+  renderPlayers();
+  if(roomData.status==="playing"){
+   show("game");
+   renderGame();
+  }
+  if(roomData.status==="finished"){
+   show("result");
+   renderLeaderboard();
+  }
+ });
+ startClock();
+}
+
+window.copyRoom=async()=>{
+ const url=location.origin+location.pathname+"?room="+roomId;
+ try{
+  await navigator.clipboard.writeText(url);
+  alert("คัดลอกลิงก์แล้ว");
+ }catch(e){alert("รหัสห้อง: "+roomId)}
+};
+
+function renderPlayers(){
+ const list=Object.entries(players);
+ $("playerCount").textContent=list.length;
+ $("players").innerHTML=list.map(([id,p])=>
+  `<div class="player">🎄 ${escapeHTML(p.name)} ${id===roomData.host?"👑":""}</div>`
+ ).join("");
+ $("startButton").classList.toggle("hidden",
+  uid!==roomData.host||list.length<4
+ );
+ if(uid===roomData.host){
+  $("notice").textContent=list.length<4?
+   "ต้องรอผู้เล่นอย่างน้อย 4 คน":"พร้อมแล้ว! กดเริ่มเกมได้เลย";
+ }
+}
+
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[c]);
+}
+
+window.startGame=async()=>{
+ if(uid!==roomData.host)return;
+ const list=Object.keys(players);
+ if(list.length<4)return alert("ต้องมีผู้เล่นอย่างน้อย 4 คน");
+ const shuffled=[...words].sort(()=>Math.random()-.5);
+ const rounds=Array.from({length:TOTAL_ROUNDS},(_,i)=>({
+  drawer:list[i%list.length],
+  word:shuffled[i%shuffled.length][0],
+  example:shuffled[i%shuffled.length][1]
+ }));
+ try{
+  await update(ref(db,"rooms/"+roomId),{
+   status:"playing",rounds,round:0,phase:"preview",
+   phaseEndsAt:Date.now()+PREVIEW_SECONDS*1000,
+   strokes:{},guesses:{},revealWord:null
+  });
+ }catch(e){alert(e.message)}
+};
+
+function renderGame(){
+ if(!roomData)return;
+ const r=roomData.round||0;
+ const round=roomData.rounds?.[r];
+ if(!round)return;
+
+ const phase=roomData.phase;
+ const isDrawer=round.drawer===uid;
+ const viewKey=`${r}:${phase}`;
+
+ $("roundNo").textContent=r+1;
+ $("drawerName").textContent="ผู้วาด: "+(players[round.drawer]?.name||"ผู้เล่น");
+
+ const preview=phase==="preview";
+ const playing=phase==="drawing";
+ const revealing=phase==="reveal";
+
+ $("wordBox").classList.toggle("hidden",!isDrawer||!preview&&!playing);
+ $("word").textContent=isDrawer?round.word:"";
+ $("drawTools").classList.toggle("hidden",!isDrawer||!playing);
+ $("guessBox").classList.toggle("hidden",isDrawer||!playing);
+ $("revealBox").classList.toggle("hidden",!revealing);
+ $("canvasWrap").classList.toggle("hidden",revealing);
+
+ $("status").textContent=preview?
+  (isDrawer?"จำคำศัพท์ของคุณให้ดี!":"กำลังเตรียมคำศัพท์..."):
+  playing?"วาดภาพและทายคำศัพท์ได้เลย!":
+  revealing?"หมดเวลาแล้ว! มาดูเฉลยกัน":"จบเกมแล้ว";
+
+ if(revealing){
+  $("revealWord").textContent=roomData.revealWord||round.word;
+ }
+
+ // รีเซ็ตช่องคำตอบเฉพาะเมื่อเปลี่ยนรอบหรือเปลี่ยนช่วงเกม
+ // ป้องกันการล้างข้อความระหว่างที่ผู้เล่นกำลังพิมพ์
+ if(viewKey!==lastGameViewKey){
+  lastGameViewKey=viewKey;
+  $("guessInput").value="";
+  $("guessMessage").textContent="";
+  $("guessInput").disabled=false;
+  $("guessButton").disabled=false;
+  drawing=false;
+  if(r!==lastStrokeRound){
+   localStrokes={};
+   redraw();
+  }
+ }
+
+ // ถ้าผู้เล่นตอบถูกในรอบนี้แล้ว ให้ล็อกเฉพาะรอบปัจจุบัน
+ const alreadyCorrect=!!roomData.guesses?.[r]?.[uid];
+ if(playing&&!isDrawer&&alreadyCorrect){
+  $("guessInput").disabled=true;
+  $("guessButton").disabled=true;
+  $("guessMessage").textContent="🎉 คุณตอบถูกแล้ว รอเฉลยพร้อมเพื่อน ๆ";
+ }else if(playing&&!isDrawer){
+  $("guessInput").disabled=false;
+  $("guessButton").disabled=false;
+ }
+
+ if(lastStrokeRound!==r){
+  if(strokesListener){strokesListener();strokesListener=null}
+  lastStrokeRound=r;
+  localStrokes={};
+  strokesListener=onValue(ref(db,`rooms/${roomId}/strokes/${r}`),snap=>{
+   localStrokes=snap.val()||{};
+   redraw();
+  });
+ }else if(!strokesListener){
+  strokesListener=onValue(ref(db,`rooms/${roomId}/strokes/${r}`),snap=>{
+   localStrokes=snap.val()||{};
+   redraw();
+  });
+ }
+}
+
+function startClock(){
+ if(timerLoop)clearInterval(timerLoop);
+ timerLoop=setInterval(async()=>{
+  if(!roomData||roomData.status!=="playing")return;
+  const end=roomData.phaseEndsAt||0;
+  const remaining=Math.max(0,Math.ceil((end-Date.now())/1000));
+  $("timer").textContent=remaining;
+  if(roomData.phase==="reveal"){
+   $("revealCountdown").textContent=remaining;
+  }
+  if(!isHost||!end||Date.now()<end)return;
+
+  const currentKey=`${roomData.round}:${roomData.phase}:${end}`;
+  if(transitionBusy||transitionKey===currentKey)return;
+  transitionBusy=true;
+  transitionKey=currentKey;
+
+  try{
+   if(roomData.phase==="preview"){
+    await update(ref(db,"rooms/"+roomId),{
+     phase:"drawing",
+     phaseEndsAt:Date.now()+DRAW_SECONDS*1000
+    });
+   }else if(roomData.phase==="drawing"){
+    const currentRound=roomData.round||0;
+    const answer=roomData.rounds?.[currentRound]?.word||"";
+    await update(ref(db,"rooms/"+roomId),{
+     phase:"reveal",
+     revealWord:answer,
+     phaseEndsAt:Date.now()+REVEAL_SECONDS*1000
+    });
+   }else if(roomData.phase==="reveal"){
+    const next=(roomData.round||0)+1;
+    if(next>=TOTAL_ROUNDS){
+     await update(ref(db,"rooms/"+roomId),{
+      status:"finished",phase:"finished",phaseEndsAt:0
+     });
+    }else{
+     await update(ref(db,"rooms/"+roomId),{
+      round:next,
+      phase:"preview",
+      phaseEndsAt:Date.now()+PREVIEW_SECONDS*1000,
+      revealWord:null
+     });
+    }
+   }
+  }catch(e){
+   console.error("เปลี่ยนรอบไม่สำเร็จ:",e);
+   transitionKey="";
+  }finally{
+   transitionBusy=false;
+  }
+ },250);
+}
+
+const canvas=$("drawing");
+const ctx=canvas.getContext("2d");
+
+function redraw(){
+ ctx.fillStyle="white";
+ ctx.fillRect(0,0,canvas.width,canvas.height);
+ Object.values(localStrokes).forEach(stroke=>{
+  if(!stroke.points||stroke.points.length<1)return;
+  ctx.beginPath();
+  ctx.strokeStyle=stroke.color;
+  ctx.lineWidth=stroke.size;
+  ctx.lineCap="round";
+  ctx.lineJoin="round";
+  stroke.points.forEach((p,i)=>{
+   if(i===0)ctx.moveTo(p.x*canvas.width,p.y*canvas.height);
+   else ctx.lineTo(p.x*canvas.width,p.y*canvas.height);
+  });
+  if(stroke.points.length===1){
+   const p=stroke.points[0];
+   ctx.lineTo(p.x*canvas.width+.1,p.y*canvas.height+.1);
+  }
+  ctx.stroke();
+ });
+}
+
+function point(e){
+ const rect=canvas.getBoundingClientRect();
+ return {
+  x:Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width)),
+  y:Math.max(0,Math.min(1,(e.clientY-rect.top)/rect.height))
+ };
+}
+
+canvas.addEventListener("pointerdown",e=>{
+ if(!roomData||roomData.phase!=="drawing")return;
+ const round=roomData.rounds?.[roomData.round];
+ if(!round||round.drawer!==uid)return;
+ drawing=true;
+ const p=point(e);
+ canvas.setPointerCapture(e.pointerId);
+ localStrokes.temp={color,size:penSize,points:[p]};
+ redraw();
+});
+
+canvas.addEventListener("pointermove",e=>{
+ if(!drawing||!localStrokes.temp)return;
+ localStrokes.temp.points.push(point(e));
+ redraw();
+});
+
+canvas.addEventListener("pointerup",async()=>{
+ if(!drawing)return;
+ drawing=false;
+ const stroke=localStrokes.temp;
+ delete localStrokes.temp;
+ if(stroke&&roomData){
+  try{
+   await push(ref(db,`rooms/${roomId}/strokes/${roomData.round}`),stroke);
+  }catch(e){console.error(e)}
+ }
+});
+
+canvas.addEventListener("pointercancel",()=>{drawing=false});
+
+window.setColor=c=>color=c;
+window.setSize=s=>penSize=s;
+
+window.clearDrawing=async()=>{
+ if(!roomData)return;
+ const round=roomData.rounds?.[roomData.round];
+ if(!round||round.drawer!==uid||roomData.phase!=="drawing")return;
+ await set(ref(db,`rooms/${roomId}/strokes/${roomData.round}`),null);
+};
+
+window.submitGuess=async()=>{
+ if(!roomData||roomData.phase!=="drawing")return;
+ const input=$("guessInput");
+ const answer=input.value.trim().toLowerCase().replace(/[^a-z]/g,"");
+ if(!answer){
+  $("guessMessage").textContent="กรุณาพิมพ์คำตอบก่อน";
+  return;
+ }
+ const roundIndex=roomData.round||0;
+ const round=roomData.rounds?.[roundIndex];
+ if(!round||round.drawer===uid)return;
+ if(roomData.guesses?.[roundIndex]?.[uid]){
+  $("guessMessage").textContent="คุณตอบถูกแล้วในรอบนี้";
+  input.disabled=true;
+  $("guessButton").disabled=true;
+  return;
+ }
+ const correct=round.word.toLowerCase().replace(/[^a-z]/g,"");
+ if(answer!==correct){
+  $("guessMessage").textContent="ยังไม่ถูก ลองอีกครั้ง!";
+  input.select();
+  return;
+ }
+
+ const seconds=Math.max(1,Math.ceil((roomData.phaseEndsAt-Date.now())/1000));
+ const points=seconds>=31?10:seconds>=21?8:seconds>=11?5:3;
+
+ try{
+  const result=await runTransaction(
+   ref(db,`rooms/${roomId}/guesses/${roundIndex}/${uid}`),
+   current=>current||{correct:true,points,time:Date.now()}
+  );
+  if(result.committed){
+   await update(ref(db,`rooms/${roomId}/players/${uid}`),{
+    score:increment(points)
+   });
+   $("guessMessage").textContent=`🎉 ถูกต้อง! ได้ ${points} คะแนน`;
+   input.disabled=true;
+   $("guessButton").disabled=true;
+  }else{
+   $("guessMessage").textContent="คุณตอบถูกแล้วในรอบนี้";
+   input.disabled=true;
+   $("guessButton").disabled=true;
+  }
+ }catch(e){
+  $("guessMessage").textContent="เกิดข้อผิดพลาด: "+e.message;
+ }
+};
+
+$("guessInput").addEventListener("keydown",e=>{
+ if(e.key==="Enter"&&!$("guessButton").disabled)window.submitGuess();
+});
+
+function renderLeaderboard(){
+ const sorted=Object.values(players).sort((a,b)=>(b.score||0)-(a.score||0));
+ $("leaderboard").innerHTML=sorted.map((p,i)=>
+  `<tr><td>${i===0?"🥇":i===1?"🥈":i===2?"🥉":i+1}</td>
+  <td style="text-align:left">${escapeHTML(p.name)}</td>
+  <td>${p.score||0} คะแนน</td></tr>`
+ ).join("");
+ $("winner").textContent=sorted.length?"🏆 ผู้ชนะ: "+sorted[0].name:"";
+}
+</script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Christmas Draw & Guess</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(145deg,#071d18,#123c2d);color:white;min-height:100vh;text-align:center}
+header{padding:22px 12px;background:#a71928}
+header h1{margin:0;font-size:27px}
+header p{margin:8px 0 0;color:#ffe8b0}
+.container{width:min(95%,650px);margin:18px auto}
+.card{background:#ffffff12;border:1px solid #ffffff30;border-radius:18px;padding:20px;margin:14px 0}
+input,button{font-size:16px;padding:13px;border-radius:10px;border:0;margin:5px;max-width:100%}
+input{background:white;color:#222;width:85%}
+button{background:#d9ad43;color:#251b09;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.4;cursor:not-allowed}
+.green{background:#208b57;color:white}
+.red{background:#b72a38;color:white}
+.small{font-size:13px;color:#ddd}
+.hidden{display:none!important}
+#players{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.player{padding:9px 13px;background:#ffffff20;border-radius:20px;font-size:14px}
+#qr{background:white;padding:8px;border-radius:10px;margin:12px auto}
+#canvasWrap{background:white;border-radius:12px;overflow:hidden;width:100%;touch-action:none}
+canvas{width:100%;display:block;touch-action:none}
+#timer{font-size:46px;font-weight:bold;color:#ffd66d;margin:10px}
+#word{font-size:27px;color:#ffd66d;font-weight:bold}
+#status{color:#ffe5a1;min-height:25px}
+#leaderboard{width:100%;border-collapse:collapse}
+#leaderboard td{padding:10px;border-bottom:1px solid #ffffff25}
+#leaderboard td:last-child{text-align:right}
+#guessInput{width:65%}
+#notice{color:#ffdc82}
+#revealBox{padding:18px;background:#ffffff12;border:1px solid #ffd66d80;border-radius:14px;margin-top:16px}
+#revealWord{font-size:34px;color:#ffd66d;margin:12px 0}
+footer{padding:25px;color:#aaa;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<h1>🎄 Christmas Draw & Guess 🎅</h1>
+<p>วาดภาพ ทายคำศัพท์ สนุกสนานต้อนรับคริสต์มาส</p>
+</header>
+
+<div class="container">
+<section id="home" class="card">
+<h2>🎁 ยินดีต้อนรับสู่เกม</h2>
+<p>เกมวาดภาพและทายคำศัพท์ภาษาอังกฤษ</p>
+<input id="name" placeholder="กรอกชื่อผู้เล่น" maxlength="20"><br>
+<button class="green" onclick="createRoom()">สร้างห้องเกม</button>
+<hr>
+<p>หรือเข้าร่วมห้องด้วยรหัส</p>
+<input id="roomCode" placeholder="กรอกรหัสห้อง" maxlength="6"><br>
+<button onclick="joinRoom()">เข้าร่วมเกม</button>
+<p class="small">ต้องมีผู้เล่นอย่างน้อย 4 คน</p>
+<div id="homeMessage"></div>
+</section>
+
+<section id="lobby" class="card hidden">
+<h2>🎄 ห้องรอผู้เล่น</h2>
+<h1 id="roomLabel"></h1>
+<p>แชร์รหัสห้องหรือ QR Code ให้เพื่อน</p>
+<img id="qr" width="180" height="180" alt="QR Code">
+<p id="shareUrl" class="small"></p>
+<button onclick="copyRoom()">คัดลอกลิงก์เข้าห้อง</button>
+<h3>ผู้เล่นในห้อง <span id="playerCount">0</span> คน</h3>
+<div id="players"></div>
+<p id="notice">รอผู้เล่นเข้าร่วม...</p>
+<button id="startButton" class="green hidden" onclick="startGame()">เริ่มเกม</button>
+</section>
+
+<section id="game" class="card hidden">
+<h2>🎅 Christmas Challenge</h2>
+<p>รอบที่ <span id="roundNo">1</span> / 15</p>
+<p id="drawerName"></p>
+<div id="status">เตรียมพร้อม</div>
+<div id="timer">15</div>
+
+<div id="wordBox" class="hidden">
+<p>คำศัพท์ของคุณ</p>
+<div id="word"></div>
+<p class="small">จำคำศัพท์ไว้ แล้ววาดภาพให้เพื่อนทาย</p>
+</div>
+
+<div id="canvasWrap">
+<canvas id="drawing" width="900" height="550"></canvas>
+</div>
+
+<div id="drawTools" class="hidden">
+<p>เลือกสีและขนาดปากกา</p>
+<div>
+<button onclick="setColor('#111111')">ดำ</button>
+<button onclick="setColor('#e53935')">แดง</button>
+<button onclick="setColor('#1976d2')">น้ำเงิน</button>
+<button onclick="setColor('#2e9d50')">เขียว</button>
+<button onclick="setColor('#f5b400')">เหลือง</button>
+</div>
+<div>
+<button onclick="setSize(4)">เล็ก</button>
+<button onclick="setSize(9)">กลาง</button>
+<button onclick="setSize(17)">ใหญ่</button>
+<button class="red" onclick="clearDrawing()">ล้างภาพ</button>
+</div>
+</div>
+
+<div id="guessBox" class="hidden">
+<p>✏️ พิมพ์คำศัพท์ภาษาอังกฤษที่คิดว่าถูกต้อง</p>
+<input id="guessInput" placeholder="Your answer" autocomplete="off">
+<button id="guessButton" class="green" onclick="submitGuess()">ตอบ</button>
+<p id="guessMessage"></p>
+</div>
+
+<div id="revealBox" class="hidden">
+<h2>🎉 เฉลยคำศัพท์</h2>
+<div id="revealWord"></div>
+<p id="revealMessage">เตรียมตัวเข้าสู่รอบถัดไป</p>
+<p>⏳ กำลังเริ่มรอบใหม่ในอีก <span id="revealCountdown">10</span> วินาที</p>
+</div>
+</section>
+
+<section id="result" class="card hidden">
+<h2>🏆 สรุปผลการแข่งขัน</h2>
+<h3>🎉 ตารางคะแนนรวม</h3>
+<table id="leaderboard"></table>
+<h2 id="winner"></h2>
+<p>ขอบคุณทุกคนที่ร่วมสนุก Merry Christmas! 🎄</p>
+</section>
+</div>
+
+<footer>Christmas Draw & Guess Online Game</footer>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {getAuth,signInAnonymously} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {
+ getDatabase,ref,set,get,update,onValue,push,
+ runTransaction,increment
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+
+const firebaseConfig={
+ apiKey:"AIzaSyCk27Md3sq6XE9piEGCQtR0_PLEkCbVyaE",
+ authDomain:"christmas-draw-n-guess.firebaseapp.com",
+ databaseURL:"https://christmas-draw-n-guess-default-rtdb.asia-southeast1.firebasedatabase.app",
+ projectId:"christmas-draw-n-guess",
+ storageBucket:"christmas-draw-n-guess.firebasestorage.app",
+ messagingSenderId:"618985754344",
+ appId:"1:618985754344:web:07f8ec479559d5783d435d"
+};
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getDatabase(app);
+
+let uid=null,roomId=null,isHost=false;
+let roomData=null,players={};
+let myName="";
+let timerLoop=null,roomListener=null,strokesListener=null;
+let color="#111111",penSize=5;
+let drawing=false;
+let localStrokes={};
+let lastGameViewKey="";
+let lastStrokeRound=-1;
+let transitionBusy=false;
+let transitionKey="";
+let lastTimerPhaseKey="";
+
+const PREVIEW_SECONDS=15;
+const DRAW_SECONDS=40;
+const REVEAL_SECONDS=10;
+const TOTAL_ROUNDS=15;
+
+const words=[
+ ["Christmas Tree","🎄"],["Santa Claus","🎅"],["Snowman","☃️"],
+ ["Gift","🎁"],["Reindeer","🦌"],["Christmas Bell","🔔"],
+ ["Candy Cane","🍬"],["Christmas Star","⭐"],["Snowflake","❄️"],
+ ["Stocking","🧦"],["Christmas Wreath","🌿"],["Gingerbread Man","🍪"],
+ ["Christmas Lights","💡"],["Sleigh","🛷"],["Christmas Present","🎀"],
+ ["Elf","🧝"],["Christmas Hat","🎩"],["Snow","❄️"],
+ ["Christmas Candle","🕯️"],["Christmas Dinner","🍽️"]
+];
+
+const $=id=>document.getElementById(id);
+
+async function init(){
+ try{
+  const credential=await signInAnonymously(auth);
+  uid=credential.user.uid;
+  const code=new URLSearchParams(location.search).get("room");
+  if(code)$("roomCode").value=code.toUpperCase();
+ }catch(e){
+  $("homeMessage").textContent="เชื่อมต่อระบบไม่ได้: "+e.message;
+ }
+}
+await init();
+
+function show(id){
+ ["home","lobby","game","result"].forEach(x=>
+  $(x).classList.toggle("hidden",x!==id)
+ );
+}
+function makeCode(){
+ return Math.random().toString(36).substring(2,8).toUpperCase();
+}
+function validName(){
+ const n=$("name").value.trim();
+ if(!n){alert("กรุณากรอกชื่อผู้เล่น");return null}
+ return n;
+}
+
+window.createRoom=async()=>{
+ if(!uid)return alert("กำลังเชื่อมต่อระบบ กรุณารอสักครู่");
+ const n=validName();if(!n)return;
+ myName=n;
+ try{
+  roomId=makeCode();isHost=true;
+  await set(ref(db,"rooms/"+roomId),{
+   host:uid,status:"lobby",
+   players:{[uid]:{name:n,score:0,joinedAt:Date.now()}},
+   round:0,phase:"lobby",strokes:{},guesses:{}
+  });
+  enterRoom();
+ }catch(e){alert("สร้างห้องไม่สำเร็จ: "+e.message)}
+};
+
+window.joinRoom=async()=>{
+ if(!uid)return alert("กำลังเชื่อมต่อระบบ");
+ const n=validName();if(!n)return;
+ const code=$("roomCode").value.trim().toUpperCase();
+ if(code.length!==6)return alert("กรุณากรอกรหัสห้อง 6 ตัว");
+ try{
+  const snapshot=await get(ref(db,"rooms/"+code));
+  if(!snapshot.exists())return alert("ไม่พบห้องนี้");
+  const data=snapshot.val();
+  if(data.status!=="lobby")return alert("เกมเริ่มไปแล้ว");
+  roomId=code;myName=n;isHost=false;
+  await set(ref(db,`rooms/${roomId}/players/${uid}`),{
+   name:n,score:0,joinedAt:Date.now()
+  });
+  enterRoom();
+ }catch(e){alert("เข้าห้องไม่สำเร็จ: "+e.message)}
+};
+
+function enterRoom(){
+ show("lobby");
+ $("roomLabel").textContent=roomId;
+ const url=location.origin+location.pathname+"?room="+roomId;
+ $("shareUrl").textContent=url;
+ $("qr").src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data="+encodeURIComponent(url);
+ if(roomListener)roomListener();
+ roomListener=onValue(ref(db,"rooms/"+roomId),snap=>{
+  if(!snap.exists())return;
+  roomData=snap.val();
+  players=roomData.players||{};
+  renderPlayers();
+  if(roomData.status==="playing"){
+   show("game");
+   renderGame();
+  }
+  if(roomData.status==="finished"){
+   show("result");
+   renderLeaderboard();
+  }
+ });
+ startClock();
+}
+
+window.copyRoom=async()=>{
+ const url=location.origin+location.pathname+"?room="+roomId;
+ try{
+  await navigator.clipboard.writeText(url);
+  alert("คัดลอกลิงก์แล้ว");
+ }catch(e){alert("รหัสห้อง: "+roomId)}
+};
+
+function renderPlayers(){
+ const list=Object.entries(players);
+ $("playerCount").textContent=list.length;
+ $("players").innerHTML=list.map(([id,p])=>
+  `<div class="player">🎄 ${escapeHTML(p.name)} ${id===roomData.host?"👑":""}</div>`
+ ).join("");
+ $("startButton").classList.toggle("hidden",
+  uid!==roomData.host||list.length<4
+ );
+ if(uid===roomData.host){
+  $("notice").textContent=list.length<4?
+   "ต้องรอผู้เล่นอย่างน้อย 4 คน":"พร้อมแล้ว! กดเริ่มเกมได้เลย";
+ }
+}
+
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[c]);
+}
+
+window.startGame=async()=>{
+ if(uid!==roomData.host)return;
+ const list=Object.keys(players);
+ if(list.length<4)return alert("ต้องมีผู้เล่นอย่างน้อย 4 คน");
+ const shuffled=[...words].sort(()=>Math.random()-.5);
+ const rounds=Array.from({length:TOTAL_ROUNDS},(_,i)=>({
+  drawer:list[i%list.length],
+  word:shuffled[i%shuffled.length][0],
+  example:shuffled[i%shuffled.length][1]
+ }));
+ try{
+  await update(ref(db,"rooms/"+roomId),{
+   status:"playing",rounds,round:0,phase:"preview",
+   phaseEndsAt:Date.now()+PREVIEW_SECONDS*1000,
+   strokes:{},guesses:{},revealWord:null
+  });
+ }catch(e){alert(e.message)}
+};
+
+function renderGame(){
+ if(!roomData)return;
+ const r=roomData.round||0;
+ const round=roomData.rounds?.[r];
+ if(!round)return;
+
+ const phase=roomData.phase;
+ const isDrawer=round.drawer===uid;
+ const viewKey=`${r}:${phase}`;
+
+ $("roundNo").textContent=r+1;
+ $("drawerName").textContent="ผู้วาด: "+(players[round.drawer]?.name||"ผู้เล่น");
+
+ const preview=phase==="preview";
+ const playing=phase==="drawing";
+ const revealing=phase==="reveal";
+
+ $("wordBox").classList.toggle("hidden",!isDrawer||!preview&&!playing);
+ $("word").textContent=isDrawer?round.word:"";
+ $("drawTools").classList.toggle("hidden",!isDrawer||!playing);
+ $("guessBox").classList.toggle("hidden",isDrawer||!playing);
+ $("revealBox").classList.toggle("hidden",!revealing);
+ $("canvasWrap").classList.toggle("hidden",revealing);
+
+ $("status").textContent=preview?
+  (isDrawer?"จำคำศัพท์ของคุณให้ดี!":"กำลังเตรียมคำศัพท์..."):
+  playing?"วาดภาพและทายคำศัพท์ได้เลย!":
+  revealing?"หมดเวลาแล้ว! มาดูเฉลยกัน":"จบเกมแล้ว";
+
+ if(revealing){
+  $("revealWord").textContent=roomData.revealWord||round.word;
+ }
+
+ // รีเซ็ตช่องคำตอบเฉพาะเมื่อเปลี่ยนรอบหรือเปลี่ยนช่วงเกม
+ // ป้องกันการล้างข้อความระหว่างที่ผู้เล่นกำลังพิมพ์
+ if(viewKey!==lastGameViewKey){
+  lastGameViewKey=viewKey;
+  $("guessInput").value="";
+  $("guessMessage").textContent="";
+  $("guessInput").disabled=false;
+  $("guessButton").disabled=false;
+  drawing=false;
+  if(r!==lastStrokeRound){
+   localStrokes={};
+   redraw();
+  }
+ }
+
+ // ถ้าผู้เล่นตอบถูกในรอบนี้แล้ว ให้ล็อกเฉพาะรอบปัจจุบัน
+ const alreadyCorrect=!!roomData.guesses?.[r]?.[uid];
+ if(playing&&!isDrawer&&alreadyCorrect){
+  $("guessInput").disabled=true;
+  $("guessButton").disabled=true;
+  $("guessMessage").textContent="🎉 คุณตอบถูกแล้ว รอเฉลยพร้อมเพื่อน ๆ";
+ }else if(playing&&!isDrawer){
+  $("guessInput").disabled=false;
+  $("guessButton").disabled=false;
+ }
+
+ if(lastStrokeRound!==r){
+  if(strokesListener){strokesListener();strokesListener=null}
+  lastStrokeRound=r;
+  localStrokes={};
+  strokesListener=onValue(ref(db,`rooms/${roomId}/strokes/${r}`),snap=>{
+   localStrokes=snap.val()||{};
+   redraw();
+  });
+ }else if(!strokesListener){
+  strokesListener=onValue(ref(db,`rooms/${roomId}/strokes/${r}`),snap=>{
+   localStrokes=snap.val()||{};
+   redraw();
+  });
+ }
+}
+
+function startClock(){
+ if(timerLoop)clearInterval(timerLoop);
+ timerLoop=setInterval(async()=>{
+  if(!roomData||roomData.status!=="playing")return;
+  const end=roomData.phaseEndsAt||0;
+  const remaining=Math.max(0,Math.ceil((end-Date.now())/1000));
+  $("timer").textContent=remaining;
+  if(roomData.phase==="reveal"){
+   $("revealCountdown").textContent=remaining;
+  }
+  if(!isHost||!end||Date.now()<end)return;
+
+  const currentKey=`${roomData.round}:${roomData.phase}:${end}`;
+  if(transitionBusy||transitionKey===currentKey)return;
+  transitionBusy=true;
+  transitionKey=currentKey;
+
+  try{
+   if(roomData.phase==="preview"){
+    await update(ref(db,"rooms/"+roomId),{
+     phase:"drawing",
+     phaseEndsAt:Date.now()+DRAW_SECONDS*1000
+    });
+   }else if(roomData.phase==="drawing"){
+    const currentRound=roomData.round||0;
+    const answer=roomData.rounds?.[currentRound]?.word||"";
+    await update(ref(db,"rooms/"+roomId),{
+     phase:"reveal",
+     revealWord:answer,
+     phaseEndsAt:Date.now()+REVEAL_SECONDS*1000
+    });
+   }else if(roomData.phase==="reveal"){
+    const next=(roomData.round||0)+1;
+    if(next>=TOTAL_ROUNDS){
+     await update(ref(db,"rooms/"+roomId),{
+      status:"finished",phase:"finished",phaseEndsAt:0
+     });
+    }else{
+     await update(ref(db,"rooms/"+roomId),{
+      round:next,
+      phase:"preview",
+      phaseEndsAt:Date.now()+PREVIEW_SECONDS*1000,
+      revealWord:null
+     });
+    }
+   }
+  }catch(e){
+   console.error("เปลี่ยนรอบไม่สำเร็จ:",e);
+   transitionKey="";
+  }finally{
+   transitionBusy=false;
+  }
+ },250);
+}
+
+const canvas=$("drawing");
+const ctx=canvas.getContext("2d");
+
+function redraw(){
+ ctx.fillStyle="white";
+ ctx.fillRect(0,0,canvas.width,canvas.height);
+ Object.values(localStrokes).forEach(stroke=>{
+  if(!stroke.points||stroke.points.length<1)return;
+  ctx.beginPath();
+  ctx.strokeStyle=stroke.color;
+  ctx.lineWidth=stroke.size;
+  ctx.lineCap="round";
+  ctx.lineJoin="round";
+  stroke.points.forEach((p,i)=>{
+   if(i===0)ctx.moveTo(p.x*canvas.width,p.y*canvas.height);
+   else ctx.lineTo(p.x*canvas.width,p.y*canvas.height);
+  });
+  if(stroke.points.length===1){
+   const p=stroke.points[0];
+   ctx.lineTo(p.x*canvas.width+.1,p.y*canvas.height+.1);
+  }
+  ctx.stroke();
+ });
+}
+
+function point(e){
+ const rect=canvas.getBoundingClientRect();
+ return {
+  x:Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width)),
+  y:Math.max(0,Math.min(1,(e.clientY-rect.top)/rect.height))
+ };
+}
+
+canvas.addEventListener("pointerdown",e=>{
+ if(!roomData||roomData.phase!=="drawing")return;
+ const round=roomData.rounds?.[roomData.round];
+ if(!round||round.drawer!==uid)return;
+ drawing=true;
+ const p=point(e);
+ canvas.setPointerCapture(e.pointerId);
+ localStrokes.temp={color,size:penSize,points:[p]};
+ redraw();
+});
+
+canvas.addEventListener("pointermove",e=>{
+ if(!drawing||!localStrokes.temp)return;
+ localStrokes.temp.points.push(point(e));
+ redraw();
+});
+
+canvas.addEventListener("pointerup",async()=>{
+ if(!drawing)return;
+ drawing=false;
+ const stroke=localStrokes.temp;
+ delete localStrokes.temp;
+ if(stroke&&roomData){
+  try{
+   await push(ref(db,`rooms/${roomId}/strokes/${roomData.round}`),stroke);
+  }catch(e){console.error(e)}
+ }
+});
+
+canvas.addEventListener("pointercancel",()=>{drawing=false});
+
+window.setColor=c=>color=c;
+window.setSize=s=>penSize=s;
+
+window.clearDrawing=async()=>{
+ if(!roomData)return;
+ const round=roomData.rounds?.[roomData.round];
+ if(!round||round.drawer!==uid||roomData.phase!=="drawing")return;
+ await set(ref(db,`rooms/${roomId}/strokes/${roomData.round}`),null);
+};
+
+window.submitGuess=async()=>{
+ if(!roomData||roomData.phase!=="drawing")return;
+ const input=$("guessInput");
+ const answer=input.value.trim().toLowerCase().replace(/[^a-z]/g,"");
+ if(!answer){
+  $("guessMessage").textContent="กรุณาพิมพ์คำตอบก่อน";
+  return;
+ }
+ const roundIndex=roomData.round||0;
+ const round=roomData.rounds?.[roundIndex];
+ if(!round||round.drawer===uid)return;
+ if(roomData.guesses?.[roundIndex]?.[uid]){
+  $("guessMessage").textContent="คุณตอบถูกแล้วในรอบนี้";
+  input.disabled=true;
+  $("guessButton").disabled=true;
+  return;
+ }
+ const correct=round.word.toLowerCase().replace(/[^a-z]/g,"");
+ if(answer!==correct){
+  $("guessMessage").textContent="ยังไม่ถูก ลองอีกครั้ง!";
+  input.select();
+  return;
+ }
+
+ const seconds=Math.max(1,Math.ceil((roomData.phaseEndsAt-Date.now())/1000));
+ const points=seconds>=31?10:seconds>=21?8:seconds>=11?5:3;
+
+ try{
+  const result=await runTransaction(
+   ref(db,`rooms/${roomId}/guesses/${roundIndex}/${uid}`),
+   current=>current||{correct:true,points,time:Date.now()}
+  );
+  if(result.committed){
+   await update(ref(db,`rooms/${roomId}/players/${uid}`),{
+    score:increment(points)
+   });
+   $("guessMessage").textContent=`🎉 ถูกต้อง! ได้ ${points} คะแนน`;
+   input.disabled=true;
+   $("guessButton").disabled=true;
+  }else{
+   $("guessMessage").textContent="คุณตอบถูกแล้วในรอบนี้";
+   input.disabled=true;
+   $("guessButton").disabled=true;
+  }
+ }catch(e){
+  $("guessMessage").textContent="เกิดข้อผิดพลาด: "+e.message;
+ }
+};
+
+$("guessInput").addEventListener("keydown",e=>{
+ if(e.key==="Enter"&&!$("guessButton").disabled)window.submitGuess();
+});
+
+function renderLeaderboard(){
+ const sorted=Object.values(players).sort((a,b)=>(b.score||0)-(a.score||0));
+ $("leaderboard").innerHTML=sorted.map((p,i)=>
+  `<tr><td>${i===0?"🥇":i===1?"🥈":i===2?"🥉":i+1}</td>
+  <td style="text-align:left">${escapeHTML(p.name)}</td>
+  <td>${p.score||0} คะแนน</td></tr>`
+ ).join("");
+ $("winner").textContent=sorted.length?"🏆 ผู้ชนะ: "+sorted[0].name:"";
+}
+</script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Christmas Draw & Guess</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:linear-gradient(145deg,#071d18,#123c2d);color:white;min-height:100vh;text-align:center}
+header{padding:22px 12px;background:#a71928}
+header h1{margin:0;font-size:27px}
+header p{margin:8px 0 0;color:#ffe8b0}
+.container{width:min(95%,650px);margin:18px auto}
+.card{background:#ffffff12;border:1px solid #ffffff30;border-radius:18px;padding:20px;margin:14px 0}
+input,button{font-size:16px;padding:13px;border-radius:10px;border:0;margin:5px;max-width:100%}
+input{background:white;color:#222;width:85%}
+button{background:#d9ad43;color:#251b09;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.4;cursor:not-allowed}
+.green{background:#208b57;color:white}
+.red{background:#b72a38;color:white}
+.small{font-size:13px;color:#ddd}
+.hidden{display:none!important}
+#players{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.player{padding:9px 13px;background:#ffffff20;border-radius:20px;font-size:14px}
+#qr{background:white;padding:8px;border-radius:10px;margin:12px auto}
+#canvasWrap{background:white;border-radius:12px;overflow:hidden;width:100%;touch-action:none}
+canvas{width:100%;display:block;touch-action:none}
+#timer{font-size:46px;font-weight:bold;color:#ffd66d;margin:10px}
+#word{font-size:27px;color:#ffd66d;font-weight:bold}
+#status{color:#ffe5a1;min-height:25px}
+#leaderboard{width:100%;border-collapse:collapse}
+#leaderboard td{padding:10px;border-bottom:1px solid #ffffff25}
+#leaderboard td:last-child{text-align:right}
+#guessInput{width:65%}
+#notice{color:#ffdc82}
+#revealBox{padding:18px;background:#ffffff12;border:1px solid #ffd66d80;border-radius:14px;margin-top:16px}
+#revealWord{font-size:34px;color:#ffd66d;margin:12px 0}
+footer{padding:25px;color:#aaa;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<h1>🎄 Christmas Draw & Guess 🎅</h1>
+<p>วาดภาพ ทายคำศัพท์ สนุกสนานต้อนรับคริสต์มาส</p>
+</header>
+
+<div class="container">
+<section id="home" class="card">
+<h2>🎁 ยินดีต้อนรับสู่เกม</h2>
+<p>เกมวาดภาพและทายคำศัพท์ภาษาอังกฤษ</p>
+<input id="name" placeholder="กรอกชื่อผู้เล่น" maxlength="20"><br>
+<button class="green" onclick="createRoom()">สร้างห้องเกม</button>
+<hr>
+<p>หรือเข้าร่วมห้องด้วยรหัส</p>
+<input id="roomCode" placeholder="กรอกรหัสห้อง" maxlength="6"><br>
+<button onclick="joinRoom()">เข้าร่วมเกม</button>
+<p class="small">ต้องมีผู้เล่นอย่างน้อย 4 คน</p>
+<div id="homeMessage"></div>
+</section>
+
+<section id="lobby" class="card hidden">
+<h2>🎄 ห้องรอผู้เล่น</h2>
+<h1 id="roomLabel"></h1>
+<p>แชร์รหัสห้องหรือ QR Code ให้เพื่อน</p>
+<img id="qr" width="180" height="180" alt="QR Code">
+<p id="shareUrl" class="small"></p>
+<button onclick="copyRoom()">คัดลอกลิงก์เข้าห้อง</button>
+<h3>ผู้เล่นในห้อง <span id="playerCount">0</span> คน</h3>
+<div id="players"></div>
+<p id="notice">รอผู้เล่นเข้าร่วม...</p>
+<button id="startButton" class="green hidden" onclick="startGame()">เริ่มเกม</button>
+</section>
+
+<section id="game" class="card hidden">
+<h2>🎅 Christmas Challenge</h2>
+<p>รอบที่ <span id="roundNo">1</span> / 15</p>
+<p id="drawerName"></p>
+<div id="status">เตรียมพร้อม</div>
+<div id="timer">15</div>
+
+<div id="wordBox" class="hidden">
+<p>คำศัพท์ของคุณ</p>
+<div id="word"></div>
+<p class="small">จำคำศัพท์ไว้ แล้ววาดภาพให้เพื่อนทาย</p>
+</div>
+
+<div id="canvasWrap">
+<canvas id="drawing" width="900" height="550"></canvas>
+</div>
+
+<div id="drawTools" class="hidden">
+<p>เลือกสีและขนาดปากกา</p>
+<div>
+<button onclick="setColor('#111111')">ดำ</button>
+<button onclick="setColor('#e53935')">แดง</button>
+<button onclick="setColor('#1976d2')">น้ำเงิน</button>
+<button onclick="setColor('#2e9d50')">เขียว</button>
+<button onclick="setColor('#f5b400')">เหลือง</button>
+</div>
+<div>
+<button onclick="setSize(4)">เล็ก</button>
+<button onclick="setSize(9)">กลาง</button>
+<button onclick="setSize(17)">ใหญ่</button>
+<button class="red" onclick="clearDrawing()">ล้างภาพ</button>
+</div>
+</div>
+
+<div id="guessBox" class="hidden">
+<p>✏️ พิมพ์คำศัพท์ภาษาอังกฤษที่คิดว่าถูกต้อง</p>
+<input id="guessInput" placeholder="Your answer" autocomplete="off">
+<button id="guessButton" class="green" onclick="submitGuess()">ตอบ</button>
+<p id="guessMessage"></p>
+</div>
+
+<div id="revealBox" class="hidden">
+<h2>🎉 เฉลยคำศัพท์</h2>
+<div id="revealWord"></div>
+<p id="revealMessage">เตรียมตัวเข้าสู่รอบถัดไป</p>
+<p>⏳ กำลังเริ่มรอบใหม่ในอีก <span id="revealCountdown">10</span> วินาที</p>
+</div>
+</section>
+
+<section id="result" class="card hidden">
+<h2>🏆 สรุปผลการแข่งขัน</h2>
+<h3>🎉 ตารางคะแนนรวม</h3>
+<table id="leaderboard"></table>
+<h2 id="winner"></h2>
+<p>ขอบคุณทุกคนที่ร่วมสนุก Merry Christmas! 🎄</p>
+</section>
+</div>
+
+<footer>Christmas Draw & Guess Online Game</footer>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {getAuth,signInAnonymously} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {
+ getDatabase,ref,set,get,update,onValue,push,
+ runTransaction,increment
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+
+const firebaseConfig={
+ apiKey:"AIzaSyCk27Md3sq6XE9piEGCQtR0_PLEkCbVyaE",
+ authDomain:"christmas-draw-n-guess.firebaseapp.com",
+ databaseURL:"https://christmas-draw-n-guess-default-rtdb.asia-southeast1.firebasedatabase.app",
+ projectId:"christmas-draw-n-guess",
+ storageBucket:"christmas-draw-n-guess.firebasestorage.app",
+ messagingSenderId:"618985754344",
+ appId:"1:618985754344:web:07f8ec479559d5783d435d"
+};
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getDatabase(app);
+
+let uid=null,roomId=null,isHost=false;
+let roomData=null,players={};
+let myName="";
+let timerLoop=null,roomListener=null,strokesListener=null;
+let color="#111111",penSize=5;
+let drawing=false;
+let localStrokes={};
+let lastGameViewKey="";
+let lastStrokeRound=-1;
+let transitionBusy=false;
+let transitionKey="";
+let lastTimerPhaseKey="";
+
+const PREVIEW_SECONDS=15;
+const DRAW_SECONDS=40;
+const REVEAL_SECONDS=10;
+const TOTAL_ROUNDS=15;
+
+const words=[
+ ["Christmas Tree","🎄"],["Santa Claus","🎅"],["Snowman","☃️"],
+ ["Gift","🎁"],["Reindeer","🦌"],["Christmas Bell","🔔"],
+ ["Candy Cane","🍬"],["Christmas Star","⭐"],["Snowflake","❄️"],
+ ["Stocking","🧦"],["Christmas Wreath","🌿"],["Gingerbread Man","🍪"],
+ ["Christmas Lights","💡"],["Sleigh","🛷"],["Christmas Present","🎀"],
+ ["Elf","🧝"],["Christmas Hat","🎩"],["Snow","❄️"],
+ ["Christmas Candle","🕯️"],["Christmas Dinner","🍽️"]
+];
+
+const $=id=>document.getElementById(id);
+
+async function init(){
+ try{
+  const credential=await signInAnonymously(auth);
+  uid=credential.user.uid;
+  const code=new URLSearchParams(location.search).get("room");
+  if(code)$("roomCode").value=code.toUpperCase();
+ }catch(e){
+  $("homeMessage").textContent="เชื่อมต่อระบบไม่ได้: "+e.message;
+ }
+}
+await init();
+
+function show(id){
+ ["home","lobby","game","result"].forEach(x=>
+  $(x).classList.toggle("hidden",x!==id)
+ );
+}
+function makeCode(){
+ return Math.random().toString(36).substring(2,8).toUpperCase();
+}
+function validName(){
+ const n=$("name").value.trim();
+ if(!n){alert("กรุณากรอกชื่อผู้เล่น");return null}
+ return n;
+}
+
+window.createRoom=async()=>{
+ if(!uid)return alert("กำลังเชื่อมต่อระบบ กรุณารอสักครู่");
+ const n=validName();if(!n)return;
+ myName=n;
+ try{
+  roomId=makeCode();isHost=true;
+  await set(ref(db,"rooms/"+roomId),{
+   host:uid,status:"lobby",
+   players:{[uid]:{name:n,score:0,joinedAt:Date.now()}},
+   round:0,phase:"lobby",strokes:{},guesses:{}
+  });
+  enterRoom();
+ }catch(e){alert("สร้างห้องไม่สำเร็จ: "+e.message)}
+};
+
+window.joinRoom=async()=>{
+ if(!uid)return alert("กำลังเชื่อมต่อระบบ");
+ const n=validName();if(!n)return;
+ const code=$("roomCode").value.trim().toUpperCase();
+ if(code.length!==6)return alert("กรุณากรอกรหัสห้อง 6 ตัว");
+ try{
+  const snapshot=await get(ref(db,"rooms/"+code));
+  if(!snapshot.exists())return alert("ไม่พบห้องนี้");
+  const data=snapshot.val();
+  if(data.status!=="lobby")return alert("เกมเริ่มไปแล้ว");
+  roomId=code;myName=n;isHost=false;
+  await set(ref(db,`rooms/${roomId}/players/${uid}`),{
+   name:n,score:0,joinedAt:Date.now()
+  });
+  enterRoom();
+ }catch(e){alert("เข้าห้องไม่สำเร็จ: "+e.message)}
+};
+
+function enterRoom(){
+ show("lobby");
+ $("roomLabel").textContent=roomId;
+ const url=location.origin+location.pathname+"?room="+roomId;
+ $("shareUrl").textContent=url;
+ $("qr").src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data="+encodeURIComponent(url);
+ if(roomListener)roomListener();
+ roomListener=onValue(ref(db,"rooms/"+roomId),snap=>{
+  if(!snap.exists())return;
+  roomData=snap.val();
+  players=roomData.players||{};
+  renderPlayers();
+  if(roomData.status==="playing"){
+   show("game");
+   renderGame();
+  }
+  if(roomData.status==="finished"){
+   show("result");
+   renderLeaderboard();
+  }
+ });
+ startClock();
+}
+
+window.copyRoom=async()=>{
+ const url=location.origin+location.pathname+"?room="+roomId;
+ try{
+  await navigator.clipboard.writeText(url);
+  alert("คัดลอกลิงก์แล้ว");
+ }catch(e){alert("รหัสห้อง: "+roomId)}
+};
+
+function renderPlayers(){
+ const list=Object.entries(players);
+ $("playerCount").textContent=list.length;
+ $("players").innerHTML=list.map(([id,p])=>
+  `<div class="player">🎄 ${escapeHTML(p.name)} ${id===roomData.host?"👑":""}</div>`
+ ).join("");
+ $("startButton").classList.toggle("hidden",
+  uid!==roomData.host||list.length<4
+ );
+ if(uid===roomData.host){
+  $("notice").textContent=list.length<4?
+   "ต้องรอผู้เล่นอย่างน้อย 4 คน":"พร้อมแล้ว! กดเริ่มเกมได้เลย";
+ }
+}
+
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[c]);
+}
+
+window.startGame=async()=>{
+ if(uid!==roomData.host)return;
+ const list=Object.keys(players);
+ if(list.length<4)return alert("ต้องมีผู้เล่นอย่างน้อย 4 คน");
+ const shuffled=[...words].sort(()=>Math.random()-.5);
+ const rounds=Array.from({length:TOTAL_ROUNDS},(_,i)=>({
+  drawer:list[i%list.length],
+  word:shuffled[i%shuffled.length][0],
+  example:shuffled[i%shuffled.length][1]
+ }));
+ try{
+  await update(ref(db,"rooms/"+roomId),{
+   status:"playing",rounds,round:0,phase:"preview",
+   phaseEndsAt:Date.now()+PREVIEW_SECONDS*1000,
+   strokes:{},guesses:{},revealWord:null
+  });
+ }catch(e){alert(e.message)}
+};
+
+function renderGame(){
+ if(!roomData)return;
+ const r=roomData.round||0;
+ const round=roomData.rounds?.[r];
+ if(!round)return;
+
+ const phase=roomData.phase;
+ const isDrawer=round.drawer===uid;
+ const viewKey=`${r}:${phase}`;
+
+ $("roundNo").textContent=r+1;
+ $("drawerName").textContent="ผู้วาด: "+(players[round.drawer]?.name||"ผู้เล่น");
+
+ const preview=phase==="preview";
+ const playing=phase==="drawing";
+ const revealing=phase==="reveal";
+
+ $("wordBox").classList.toggle("hidden",!isDrawer||!preview&&!playing);
+ $("word").textContent=isDrawer?round.word:"";
+ $("drawTools").classList.toggle("hidden",!isDrawer||!playing);
+ $("guessBox").classList.toggle("hidden",isDrawer||!playing);
+ $("revealBox").classList.toggle("hidden",!revealing);
+ $("canvasWrap").classList.toggle("hidden",revealing);
+
+ $("status").textContent=preview?
+  (isDrawer?"จำคำศัพท์ของคุณให้ดี!":"กำลังเตรียมคำศัพท์..."):
+  playing?"วาดภาพและทายคำศัพท์ได้เลย!":
+  revealing?"หมดเวลาแล้ว! มาดูเฉลยกัน":"จบเกมแล้ว";
+
+ if(revealing){
+  $("revealWord").textContent=roomData.revealWord||round.word;
+ }
+
+ // รีเซ็ตช่องคำตอบเฉพาะเมื่อเปลี่ยนรอบหรือเปลี่ยนช่วงเกม
+ // ป้องกันการล้างข้อความระหว่างที่ผู้เล่นกำลังพิมพ์
+ if(viewKey!==lastGameViewKey){
+  lastGameViewKey=viewKey;
+  $("guessInput").value="";
+  $("guessMessage").textContent="";
+  $("guessInput").disabled=false;
+  $("guessButton").disabled=false;
+  drawing=false;
+  if(r!==lastStrokeRound){
+   localStrokes={};
+   redraw();
+  }
+ }
+
+ // ถ้าผู้เล่นตอบถูกในรอบนี้แล้ว ให้ล็อกเฉพาะรอบปัจจุบัน
+ const alreadyCorrect=!!roomData.guesses?.[r]?.[uid];
+ if(playing&&!isDrawer&&alreadyCorrect){
+  $("guessInput").disabled=true;
+  $("guessButton").disabled=true;
+  $("guessMessage").textContent="🎉 คุณตอบถูกแล้ว รอเฉลยพร้อมเพื่อน ๆ";
+ }else if(playing&&!isDrawer){
+  $("guessInput").disabled=false;
+  $("guessButton").disabled=false;
+ }
+
+ if(lastStrokeRound!==r){
+  if(strokesListener){strokesListener();strokesListener=null}
+  lastStrokeRound=r;
+  localStrokes={};
+  strokesListener=onValue(ref(db,`rooms/${roomId}/strokes/${r}`),snap=>{
+   localStrokes=snap.val()||{};
+   redraw();
+  });
+ }else if(!strokesListener){
+  strokesListener=onValue(ref(db,`rooms/${roomId}/strokes/${r}`),snap=>{
+   localStrokes=snap.val()||{};
+   redraw();
+  });
+ }
+}
+
+function startClock(){
+ if(timerLoop)clearInterval(timerLoop);
+ timerLoop=setInterval(async()=>{
+  if(!roomData||roomData.status!=="playing")return;
+  const end=roomData.phaseEndsAt||0;
+  const remaining=Math.max(0,Math.ceil((end-Date.now())/1000));
+  $("timer").textContent=remaining;
+  if(roomData.phase==="reveal"){
+   $("revealCountdown").textContent=remaining;
+  }
+  if(!isHost||!end||Date.now()<end)return;
+
+  const currentKey=`${roomData.round}:${roomData.phase}:${end}`;
+  if(transitionBusy||transitionKey===currentKey)return;
+  transitionBusy=true;
+  transitionKey=currentKey;
+
+  try{
+   if(roomData.phase==="preview"){
+    await update(ref(db,"rooms/"+roomId),{
+     phase:"drawing",
+     phaseEndsAt:Date.now()+DRAW_SECONDS*1000
+    });
+   }else if(roomData.phase==="drawing"){
+    const currentRound=roomData.round||0;
+    const answer=roomData.rounds?.[currentRound]?.word||"";
+    await update(ref(db,"rooms/"+roomId),{
+     phase:"reveal",
+     revealWord:answer,
+     phaseEndsAt:Date.now()+REVEAL_SECONDS*1000
+    });
+   }else if(roomData.phase==="reveal"){
+    const next=(roomData.round||0)+1;
+    if(next>=TOTAL_ROUNDS){
+     await update(ref(db,"rooms/"+roomId),{
+      status:"finished",phase:"finished",phaseEndsAt:0
+     });
+    }else{
+     await update(ref(db,"rooms/"+roomId),{
+      round:next,
+      phase:"preview",
+      phaseEndsAt:Date.now()+PREVIEW_SECONDS*1000,
+      revealWord:null
+     });
+    }
+   }
+  }catch(e){
+   console.error("เปลี่ยนรอบไม่สำเร็จ:",e);
+   transitionKey="";
+  }finally{
+   transitionBusy=false;
+  }
+ },250);
+}
+
+const canvas=$("drawing");
+const ctx=canvas.getContext("2d");
+
+function redraw(){
+ ctx.fillStyle="white";
+ ctx.fillRect(0,0,canvas.width,canvas.height);
+ Object.values(localStrokes).forEach(stroke=>{
+  if(!stroke.points||stroke.points.length<1)return;
+  ctx.beginPath();
+  ctx.strokeStyle=stroke.color;
+  ctx.lineWidth=stroke.size;
+  ctx.lineCap="round";
+  ctx.lineJoin="round";
+  stroke.points.forEach((p,i)=>{
+   if(i===0)ctx.moveTo(p.x*canvas.width,p.y*canvas.height);
+   else ctx.lineTo(p.x*canvas.width,p.y*canvas.height);
+  });
+  if(stroke.points.length===1){
+   const p=stroke.points[0];
+   ctx.lineTo(p.x*canvas.width+.1,p.y*canvas.height+.1);
+  }
+  ctx.stroke();
+ });
+}
+
+function point(e){
+ const rect=canvas.getBoundingClientRect();
+ return {
+  x:Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width)),
+  y:Math.max(0,Math.min(1,(e.clientY-rect.top)/rect.height))
+ };
+}
+
+canvas.addEventListener("pointerdown",e=>{
+ if(!roomData||roomData.phase!=="drawing")return;
+ const round=roomData.rounds?.[roomData.round];
+ if(!round||round.drawer!==uid)return;
+ drawing=true;
+ const p=point(e);
+ canvas.setPointerCapture(e.pointerId);
+ localStrokes.temp={color,size:penSize,points:[p]};
+ redraw();
+});
+
+canvas.addEventListener("pointermove",e=>{
+ if(!drawing||!localStrokes.temp)return;
+ localStrokes.temp.points.push(point(e));
+ redraw();
+});
+
+canvas.addEventListener("pointerup",async()=>{
+ if(!drawing)return;
+ drawing=false;
+ const stroke=localStrokes.temp;
+ delete localStrokes.temp;
+ if(stroke&&roomData){
+  try{
+   await push(ref(db,`rooms/${roomId}/strokes/${roomData.round}`),stroke);
+  }catch(e){console.error(e)}
+ }
+});
+
+canvas.addEventListener("pointercancel",()=>{drawing=false});
+
+window.setColor=c=>color=c;
+window.setSize=s=>penSize=s;
+
+window.clearDrawing=async()=>{
+ if(!roomData)return;
+ const round=roomData.rounds?.[roomData.round];
+ if(!round||round.drawer!==uid||roomData.phase!=="drawing")return;
+ await set(ref(db,`rooms/${roomId}/strokes/${roomData.round}`),null);
+};
+
+window.submitGuess=async()=>{
+ if(!roomData||roomData.phase!=="drawing")return;
+ const input=$("guessInput");
+ const answer=input.value.trim().toLowerCase().replace(/[^a-z]/g,"");
+ if(!answer){
+  $("guessMessage").textContent="กรุณาพิมพ์คำตอบก่อน";
+  return;
+ }
+ const roundIndex=roomData.round||0;
+ const round=roomData.rounds?.[roundIndex];
+ if(!round||round.drawer===uid)return;
+ if(roomData.guesses?.[roundIndex]?.[uid]){
+  $("guessMessage").textContent="คุณตอบถูกแล้วในรอบนี้";
+  input.disabled=true;
+  $("guessButton").disabled=true;
+  return;
+ }
+ const correct=round.word.toLowerCase().replace(/[^a-z]/g,"");
+ if(answer!==correct){
+  $("guessMessage").textContent="ยังไม่ถูก ลองอีกครั้ง!";
+  input.select();
+  return;
+ }
+
+ const seconds=Math.max(1,Math.ceil((roomData.phaseEndsAt-Date.now())/1000));
+ const points=seconds>=31?10:seconds>=21?8:seconds>=11?5:3;
+
+ try{
+  const result=await runTransaction(
+   ref(db,`rooms/${roomId}/guesses/${roundIndex}/${uid}`),
+   current=>current||{correct:true,points,time:Date.now()}
+  );
+  if(result.committed){
+   await update(ref(db,`rooms/${roomId}/players/${uid}`),{
+    score:increment(points)
+   });
+   $("guessMessage").textContent=`🎉 ถูกต้อง! ได้ ${points} คะแนน`;
+   input.disabled=true;
+   $("guessButton").disabled=true;
+  }else{
+   $("guessMessage").textContent="คุณตอบถูกแล้วในรอบนี้";
+   input.disabled=true;
+   $("guessButton").disabled=true;
+  }
+ }catch(e){
+  $("guessMessage").textContent="เกิดข้อผิดพลาด: "+e.message;
+ }
+};
+
+$("guessInput").addEventListener("keydown",e=>{
+ if(e.key==="Enter"&&!$("guessButton").disabled)window.submitGuess();
+});
+
+function renderLeaderboard(){
+ const sorted=Object.values(players).sort((a,b)=>(b.score||0)-(a.score||0));
+ $("leaderboard").innerHTML=sorted.map((p,i)=>
+  `<tr><td>${i===0?"🥇":i===1?"🥈":i===2?"🥉":i+1}</td>
+  <td style="text-align:left">${escapeHTML(p.name)}</td>
+  <td>${p.score||0} คะแนน</td></tr>`
+ ).join("");
+ $("winner").textContent=sorted.length?"🏆 ผู้ชนะ: "+sorted[0].name:"";
 }
 </script>
 </body>
