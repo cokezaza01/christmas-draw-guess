@@ -35,11 +35,12 @@ canvas{width:100%;display:block;touch-action:none}
 #notice{color:#ffdc82}
 #revealBox{padding:18px;background:#ffffff12;border:1px solid #ffd66d80;border-radius:14px;margin-top:16px}
 #revealWord{font-size:34px;color:#ffd66d;margin:12px 0}
-.word-illustration{font-size:64px;line-height:1.25;margin:8px auto}
-.word-thai{font-size:20px;color:#fff2c4;font-weight:bold;margin:8px 0}
-.word-clue{font-size:14px;color:#e8f4ec;margin:6px 0}
-.word-info{padding:10px 14px;margin:10px auto;background:#ffffff12;border:1px solid #ffd66d55;border-radius:12px;max-width:440px}
 footer{padding:25px;color:#aaa;font-size:12px}
+
+.thai-word{font-size:23px;color:#ffffff;font-weight:bold;margin:10px 0}
+.word-image{display:block;width:180px;height:180px;object-fit:contain;background:#ffffff;border-radius:18px;padding:12px;margin:12px auto;box-shadow:0 4px 15px #00000030}
+#revealWord{font-size:34px;color:#ffd66d;font-weight:bold}
+#revealBox .word-image{width:200px;height:200px}
 </style>
 </head>
 <body>
@@ -85,7 +86,8 @@ footer{padding:25px;color:#aaa;font-size:12px}
 <div id="wordBox" class="hidden">
 <p>คำศัพท์ของคุณ</p>
 <div id="word"></div>
-<div id="previewWordInfo" class="word-info"><div id="previewIllustration" class="word-illustration"></div><div id="previewThai" class="word-thai"></div><p id="previewClue" class="word-clue"></p></div>
+<div id="wordThai" class="thai-word"></div>
+<img id="wordImage" class="word-image" alt="ภาพประกอบคำศัพท์">
 <p class="small">จำคำศัพท์ไว้ แล้ววาดภาพให้เพื่อนทาย</p>
 </div>
 
@@ -120,7 +122,8 @@ footer{padding:25px;color:#aaa;font-size:12px}
 <div id="revealBox" class="hidden">
 <h2>🎉 เฉลยคำศัพท์</h2>
 <div id="revealWord"></div>
-<div id="revealWordInfo" class="word-info"><div id="revealIllustration" class="word-illustration"></div><div id="revealThai" class="word-thai"></div><p id="revealClue" class="word-clue"></p></div>
+<div id="revealThai" class="thai-word"></div>
+<img id="revealImage" class="word-image" alt="ภาพเฉลยคำศัพท์">
 <p id="revealMessage">เตรียมตัวเข้าสู่รอบถัดไป</p>
 <p>⏳ กำลังเริ่มรอบใหม่ในอีก <span id="revealCountdown">10</span> วินาที</p>
 </div>
@@ -178,44 +181,44 @@ const REVEAL_SECONDS=10;
 const TOTAL_ROUNDS=15;
 
 const words=[
- ["Christmas Tree","🎄"],["Santa Claus","🎅"],["Snowman","☃️"],
- ["Gift","🎁"],["Reindeer","🦌"],["Christmas Bell","🔔"],
- ["Candy Cane","🍬"],["Christmas Star","⭐"],["Snowflake","❄️"],
- ["Stocking","🧦"],["Christmas Wreath","🌿"],["Gingerbread Man","🍪"],
- ["Christmas Lights","💡"],["Sleigh","🛷"],["Christmas Present","🎀"],
- ["Elf","🧝"],["Christmas Hat","🎩"],["Snow","❄️"],
- ["Christmas Candle","🕯️"],["Christmas Dinner","🍽️"]
+ ["Christmas Tree","🎄","ต้นคริสต์มาส"],
+ ["Santa Claus","🎅","ซานตาคลอส"],
+ ["Snowman","☃️","ตุ๊กตาหิมะ"],
+ ["Gift","🎁","ของขวัญ"],
+ ["Reindeer","🦌","กวางเรนเดียร์"],
+ ["Christmas Bell","🔔","กระดิ่งคริสต์มาส"],
+ ["Candy Cane","🍬","ลูกกวาดไม้เท้า"],
+ ["Christmas Star","⭐","ดาวคริสต์มาส"],
+ ["Snowflake","❄️","เกล็ดหิมะ"],
+ ["Stocking","🧦","ถุงเท้าคริสต์มาส"],
+ ["Christmas Wreath","🌿","พวงหรีดคริสต์มาส"],
+ ["Gingerbread Man","🍪","มนุษย์ขนมปังขิง"],
+ ["Christmas Lights","💡","ไฟประดับคริสต์มาส"],
+ ["Sleigh","🛷","รถเลื่อนหิมะ"],
+ ["Christmas Present","🎀","ของขวัญคริสต์มาส"],
+ ["Elf","🧝","เอลฟ์"],
+ ["Christmas Hat","🎩","หมวกคริสต์มาส"],
+ ["Snow","❄️","หิมะ"],
+ ["Christmas Candle","🕯️","เทียนคริสต์มาส"],
+ ["Christmas Dinner","🍽️","อาหารค่ำวันคริสต์มาส"]
 ];
 
-// คำแปลภาษาไทย คำใบ้ และภาพประกอบสำหรับช่วงแสดงคำศัพท์และเฉลย
-const wordDetails={
- "Christmas Tree":{thai:"ต้นคริสต์มาส",clue:"ต้นไม้ที่ตกแต่งด้วยลูกบอลหลากสีและไฟประดับ",image:"🎄"},
- "Santa Claus":{thai:"ซานตาคลอส",clue:"ชายชราใจดีในชุดสีแดง ผู้มอบของขวัญให้เด็ก ๆ",image:"🎅"},
- "Snowman":{thai:"ตุ๊กตาหิมะ",clue:"หิมะปั้นเป็นก้อนกลมซ้อนกัน มักมีจมูกเป็นแครอท",image:"☃️"},
- "Gift":{thai:"ของขวัญ",clue:"สิ่งของที่ห่อด้วยกระดาษสีสวยและมอบให้กัน",image:"🎁"},
- "Reindeer":{thai:"กวางเรนเดียร์",clue:"สัตว์มีเขาที่ลากเลื่อนของซานตาคลอส",image:"🦌"},
- "Christmas Bell":{thai:"กระดิ่งคริสต์มาส",clue:"เครื่องให้เสียงกังวาน ใช้ประดับในเทศกาล",image:"🔔"},
- "Candy Cane":{thai:"ลูกกวาดไม้เท้า",clue:"ขนมหวานรูปไม้เท้า มักมีลายสีแดงสลับขาว",image:"🍬"},
- "Christmas Star":{thai:"ดาวคริสต์มาส",clue:"ดาวที่มักประดับไว้บนยอดต้นคริสต์มาส",image:"⭐"},
- "Snowflake":{thai:"เกล็ดหิมะ",clue:"ผลึกน้ำแข็งเล็ก ๆ ที่ตกลงมาจากท้องฟ้า",image:"❄️"},
- "Stocking":{thai:"ถุงเท้าคริสต์มาส",clue:"ถุงเท้าขนาดใหญ่ที่แขวนไว้รอรับของขวัญ",image:"🧦"},
- "Christmas Wreath":{thai:"พวงมาลัยคริสต์มาส",clue:"วงกลมประดับใบไม้และริบบิ้น มักแขวนไว้ที่ประตู",image:"🌿"},
- "Gingerbread Man":{thai:"ขนมปังขิงรูปคน",clue:"ขนมอบรูปคน มักตกแต่งด้วยน้ำตาลสีขาว",image:"🍪"},
- "Christmas Lights":{thai:"ไฟประดับคริสต์มาส",clue:"หลอดไฟเล็ก ๆ หลากสีที่ใช้ตกแต่งบ้านและต้นไม้",image:"💡"},
- "Sleigh":{thai:"รถเลื่อนหิมะ",clue:"ยานพาหนะที่ใช้ไถลไปบนหิมะ ซานตาคลอสใช้เดินทาง",image:"🛷"},
- "Christmas Present":{thai:"ของขวัญคริสต์มาส",clue:"กล่องของขวัญที่มอบให้กันในวันคริสต์มาส",image:"🎀"},
- "Elf":{thai:"เอลฟ์",clue:"ผู้ช่วยตัวเล็กของซานตาคลอสที่ช่วยทำของเล่น",image:"🧝"},
- "Christmas Hat":{thai:"หมวกคริสต์มาส",clue:"หมวกสีแดงขอบขาวที่นิยมสวมในเทศกาล",image:"🎩"},
- "Snow":{thai:"หิมะ",clue:"เกล็ดน้ำแข็งสีขาวที่ตกลงมาจากท้องฟ้าในฤดูหนาว",image:"❄️"},
- "Christmas Candle":{thai:"เทียนคริสต์มาส",clue:"เทียนที่จุดเพื่อประดับและสร้างบรรยากาศอบอุ่น",image:"🕯️"},
- "Christmas Dinner":{thai:"อาหารมื้อค่ำวันคริสต์มาส",clue:"มื้ออาหารพิเศษที่ครอบครัวรับประทานร่วมกัน",image:"🍽️"}
-};
-function getWordDetails(word,example){
- const info=wordDetails[word]||{thai:"คำศัพท์คริสต์มาส",clue:"สิ่งที่เกี่ยวข้องกับเทศกาลคริสต์มาส",image:example||"🎄"};
- return {...info,image:example||info.image};
+const $=id=>document.getElementById(id);
+function getEmojiImage(emoji){
+ const code=Array.from(emoji)
+  .map(char=>char.codePointAt(0).toString(16))
+  .filter(code=>code!=="fe0f")
+  .join("-");
+ return `https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/${code}.png`;
+}
+function showWordImage(imageId,emoji){
+ const img=$(imageId);
+ if(!img)return;
+ img.onerror=()=>{img.style.display="none";};
+ img.onload=()=>{img.style.display="block";};
+ img.src=getEmojiImage(emoji);
 }
 
-const $=id=>document.getElementById(id);
 
 async function init(){
  try{
@@ -337,7 +340,8 @@ window.startGame=async()=>{
  const rounds=Array.from({length:TOTAL_ROUNDS},(_,i)=>({
   drawer:list[i%list.length],
   word:shuffled[i%shuffled.length][0],
-  example:shuffled[i%shuffled.length][1]
+  example:shuffled[i%shuffled.length][1],
+  thai:shuffled[i%shuffled.length][2]
  }));
  try{
   await update(ref(db,"rooms/"+roomId),{
@@ -367,11 +371,12 @@ function renderGame(){
 
  $("wordBox").classList.toggle("hidden",!isDrawer||!preview&&!playing);
  $("word").textContent=isDrawer?round.word:"";
- const wordInfo=getWordDetails(round.word,round.example);
- $("previewIllustration").textContent=wordInfo.image;
- $("previewThai").textContent=wordInfo.thai;
- $("previewClue").textContent="คำใบ้: "+wordInfo.clue;
- $("previewWordInfo").classList.toggle("hidden",!preview);
+ $("wordThai").textContent=isDrawer&&preview?(round.thai||""):"";
+ if(isDrawer&&preview){
+  showWordImage("wordImage",round.example);
+ }else{
+  $("wordImage").style.display="none";
+ }
  $("drawTools").classList.toggle("hidden",!isDrawer||!playing);
  $("guessBox").classList.toggle("hidden",isDrawer||!playing);
  $("revealBox").classList.toggle("hidden",!revealing);
@@ -383,12 +388,11 @@ function renderGame(){
   revealing?"หมดเวลาแล้ว! มาดูเฉลยกัน":"จบเกมแล้ว";
 
  if(revealing){
-  const answer=roomData.revealWord||round.word;
-  const revealInfo=getWordDetails(answer,round.example);
-  $("revealWord").textContent=answer;
-  $("revealIllustration").textContent=revealInfo.image;
-  $("revealThai").textContent=revealInfo.thai;
-  $("revealClue").textContent="คำใบ้: "+revealInfo.clue;
+  $("revealWord").textContent=roomData.revealWord||round.word;
+  $("revealThai").textContent=round.thai||"";
+  showWordImage("revealImage",round.example);
+ }else{
+  $("revealImage").style.display="none";
  }
 
  // รีเซ็ตช่องคำตอบเฉพาะเมื่อเปลี่ยนรอบหรือเปลี่ยนช่วงเกม
